@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Openline</title>
+<style>
+/* Layout: one narrow column for connecting, then a chat pane with a dashed "live strip" showing the other person's typing as it happens. */
+:root {
+  --bg: #edf1f3;
+  --surface: #ffffff;
+  --surface2: #e2e9ec;
+  --ink: #10181c;
+  --muted: #566871;
+  --line: #c8d3d8;
+  --accent: #0a6c74;
+  --accent-ink: #ffffff;
+  --live: #b45309;
+  --ok: #1f7a4d;
+  --err: #b3261e;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1215; --surface: #141c20; --surface2: #1b262b; --ink: #e6eef1; --muted: #8fa3ac;
+    --line: #26343a; --accent: #4cc3cc; --accent-ink: #06191b; --live: #f0a64a; --ok: #5bd38f; --err: #ff8a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1215; --surface: #141c20; --surface2: #1b262b; --ink: #e6eef1; --muted: #8fa3ac;
+  --line: #26343a; --accent: #4cc3cc; --accent-ink: #06191b; --live: #f0a64a; --ok: #5bd38f; --err: #ff8a80;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 var(--sans); -webkit-text-size-adjust: 100%;
+}
+main {
+  max-width: 980px; margin: 0 auto; padding-block: 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#session { max-width: 1280px; padding-block: 16px; }
+[hidden] { display: none !important; }
+
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -0.03em; line-height: 1; margin: 0 0 10px; }
+h2 { font-size: 1.1rem; margin: 0 0 6px; }
+.lede { font-size: 1.05rem; color: var(--muted); max-width: 60ch; margin: 0 0 24px; text-wrap: balance; }
+.eyebrow { font: 600 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+button {
+  font: inherit; color: var(--ink); background: var(--surface2); border: 1px solid var(--line);
+  padding: 8px 14px; border-radius: 8px; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+button.danger { color: var(--err); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+select, textarea {
+  font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; width: 100%;
+}
+textarea.code { font: 12px/1.45 var(--mono); resize: vertical; word-break: break-all; }
+
+.route { display: grid; gap: 6px; margin-bottom: 18px; max-width: 640px; }
+.route label { font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.card ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--muted); }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field > span { font-weight: 600; font-size: 13px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#status { min-height: 1.5em; margin: 14px 0 0; color: var(--muted); }
+#status.err { color: var(--err); }
+.demo-row { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; color: var(--muted); }
+details { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 14px; max-width: 760px; }
+summary { cursor: pointer; font-weight: 600; }
+details ul { color: var(--muted); padding-left: 20px; display: grid; gap: 6px; }
+
+/* Session */
+.topbar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.topbar .id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.logo { font-size: 1.2rem; letter-spacing: -0.02em; }
+.mode { color: var(--muted); font-size: 13px; }
+.safety { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: var(--muted); }
+.safety output { font: 600 17px/1 var(--mono); letter-spacing: 0.08em; background: var(--surface2); color: var(--ink); padding: 6px 10px; border-radius: 6px; }
+
+.panes { display: grid; gap: 12px; grid-template-columns: 1fr; }
+.panes.two { grid-template-columns: 1fr 1fr; }
+@media (max-width: 820px) { .panes.two { grid-template-columns: 1fr; } }
+.pane {
+  display: flex; flex-direction: column; min-width: 0; min-height: 480px; height: calc(100dvh - 120px);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+}
+.panes.two .pane { height: calc(100dvh - 120px); }
+@media (max-width: 820px) { .panes.two .pane { height: 72dvh; } }
+.pane-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.pane-label { font-weight: 600; }
+.pill { font: 600 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ok); }
+.pill.off { color: var(--err); }
+.banner { padding: 8px 14px; font-size: 13px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--err) 12%, var(--surface)); }
+.log { flex: 1; min-height: 0; overflow: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.msg { max-width: 78%; padding: 8px 12px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.mine { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; }
+.msg.theirs { align-self: flex-start; background: var(--surface2); border-bottom-left-radius: 4px; }
+.msg.file { max-width: min(78%, 360px); white-space: normal; }
+.fname { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.prog { height: 4px; background: color-mix(in srgb, currentColor 22%, transparent); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+.prog i { display: block; height: 100%; width: 0; background: currentColor; }
+.fbody img, .fbody video { display: block; max-width: 100%; border-radius: 8px; margin-top: 8px; }
+.fbody audio { display: block; width: 100%; margin-top: 8px; }
+.fbody a { display: inline-block; margin-top: 8px; color: inherit; font-size: 13px; }
+.note { align-self: center; color: var(--muted); font-size: 12.5px; text-align: center; }
+
+.live { border-top: 1px dashed var(--live); padding: 8px 14px 10px; background: color-mix(in srgb, var(--live) 7%, var(--surface)); }
+.live-label { display: flex; align-items: center; gap: 8px; font: 600 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--live); margin-bottom: 6px; }
+.live-label i { width: 7px; height: 7px; border-radius: 50%; background: var(--live); animation: pulse 1.4s ease-in-out infinite; }
+.live[data-state="idle"] .live-label i { animation: none; opacity: 0.35; }
+.live-text { font: 14px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 7.5em; overflow: auto; min-height: 1.5em; }
+.live[data-state="idle"] .live-text::before { content: "Nothing being typed"; color: var(--muted); }
+.live[data-state="typing"] .live-text::before { content: "Typing (their live view is off)"; color: var(--muted); }
+.live[data-state="text"] .live-text::after { content: ""; display: inline-block; width: 7px; height: 1.05em; margin-left: 2px; vertical-align: text-bottom; background: var(--live); animation: blink 1s steps(1) infinite; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .live-label i, .live-text::after { animation: none !important; } }
+
+.composer { border-top: 1px solid var(--line); padding: 12px 14px; display: grid; gap: 8px; }
+.composer textarea { resize: none; min-height: 3.4em; }
+.composer .row { justify-content: space-between; }
+.sw { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.drop .pane, .pane.drop { outline: 2px dashed var(--accent); outline-offset: -6px; }
+</style>
+</head>
+<body>
+
+<main id="connect">
+  <p class="eyebrow">No server &middot; No accounts &middot; No storage</p>
+  <h1>Openline</h1>
+  <p class="lede">A direct, encrypted line between two browsers. Whatever you type shows on the other screen as you type it. Messages, files and media live in memory only and disappear when the session ends.</p>
+
+  <div class="route">
+    <label for="net">Connection route</label>
+    <select id="net">
+      <option value="stun">Across the internet (asks a public STUN server for your address)</option>
+      <option value="local">Same network only (contacts no outside server)</option>
+    </select>
+  </div>
+
+  <div class="cards">
+    <section class="card" aria-labelledby="h-start">
+      <h2 id="h-start">Start a line</h2>
+      <ol>
+        <li>Create an invitation and send it to the other person.</li>
+        <li>Paste the reply they send back.</li>
+      </ol>
+      <div class="row"><button id="mk-invite" class="primary" type="button">Create invitation</button></div>
+      <label class="field"><span>Your invitation</span>
+        <textarea id="invite-out" class="code" rows="4" readonly spellcheck="false" placeholder="Appears here"></textarea></label>
+      <div class="row"><button id="copy-invite" type="button" disabled>Copy invitation</button></div>
+      <label class="field"><span>Their reply</span>
+        <textarea id="reply-in" class="code" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste their reply here"></textarea></label>
+      <div class="row"><button id="connect-btn" type="button" disabled>Connect</button></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-join">
+      <h2 id="h-join">Join a line</h2>
+      <ol>
+        <li>Paste the invitation you were sent.</li>
+        <li>Send your reply back. The line opens by itself.</li>
+      </ol>
+      <label class="field"><span>Their invitation</span>
+        <textarea id="invite-in" class="code" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste the invitation here"></textarea></label>
+      <div class="row"><button id="mk-reply" class="primary" type="button">Create reply</button></div>
+      <label class="field"><span>Your reply</span>
+        <textarea id="reply-out" class="code" rows="4" readonly spellcheck="false" placeholder="Appears here"></textarea></label>
+      <div class="row"><button id="copy-reply" type="button" disabled>Copy reply</button></div>
+    </section>
+  </div>
+
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <div class="demo-row">
+    <button id="demo" type="button">Preview with two panes on this device</button>
+    <span>Runs both sides inside this tab so you can see live typing without a second person.</span>
+  </div>
+
+  <details>
+    <summary>What this protects, and what it does not</summary>
+    <ul>
+      <li>Text, typing and files go straight from one browser to the other, encrypted. There is no Openline server to log them, because none exists. This page is only the app.</li>
+      <li>Once connected, both of you see a safety code. Read it aloud. If the codes differ, someone tampered with the invitation or reply. End the session.</li>
+      <li>The two of you can see each other&rsquo;s IP address. That is how a direct connection works. The page that serves this file also sees that you loaded it.</li>
+      <li>The other person can screenshot, record or copy anything. No app can stop that.</li>
+      <li>If you pick &ldquo;across the internet&rdquo;, a public STUN server learns your IP address and the time you connected. It never sees content.</li>
+    </ul>
+  </details>
+</main>
+
+<main id="session" hidden>
+  <div class="topbar">
+    <div class="id"><strong class="logo">Openline</strong><span id="mode" class="mode"></span></div>
+    <div id="safety-wrap" class="safety" hidden>
+      <span>Safety code</span><output id="safety"></output><span>Read it aloud. It must match on both screens.</span>
+    </div>
+    <button id="end" class="danger" type="button">End and wipe</button>
+  </div>
+  <div id="panes" class="panes"></div>
+</main>
+
+<script>
+(() => {
+'use strict';
+
+/*PURE-START*/
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+function b64u(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unb64u(s) {
+  s = s.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function pipe(bytes, stream) {
+  const w = stream.writable.getWriter();
+  w.write(bytes);
+  w.close();
+  return new Uint8Array(await new Response(stream.readable).arrayBuffer());
+}
+async function pack(obj) {
+  const raw = enc.encode(JSON.stringify(obj));
+  if (typeof CompressionStream === 'function') {
+    return 'OL1z' + b64u(await pipe(raw, new CompressionStream('deflate-raw')));
+  }
+  return 'OL1r' + b64u(raw);
+}
+async function unpack(code) {
+  code = String(code).replace(/\s+/g, '');
+  if (!code.startsWith('OL1')) throw new Error('That is not an Openline code.');
+  let bytes = unb64u(code.slice(4));
+  if (code[3] === 'z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
+  else if (code[3] !== 'r') throw new Error('That is not an Openline code.');
+  return JSON.parse(dec.decode(bytes));
+}
+function fingerprint(sdp) {
+  const m = /a=fingerprint:\S+ ([0-9A-Fa-f:]+)/.exec(sdp || '');
+  return m ? m[1].toUpperCase() : '';
+}
+async function safetyCode(localSdp, remoteSdp) {
+  const parts = [fingerprint(localSdp), fingerprint(remoteSdp)].sort();
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(parts.join('|'))));
+  const groups = [];
+  for (let i = 0; i < 9; i += 3) {
+    groups.push(String(((h[i] << 16) | (h[i + 1] << 8) | h[i + 2]) % 100000).padStart(5, '0'));
+  }
+  return groups.join(' ');
+}
+const cleanName = s => (String(s || 'file').replace(/[\u0000-\u001f\u007f\\\/:*?"<>|]/g, '_').slice(0, 120)) || 'file';
+/*PURE-END*/
+
+const $ = (s, r = document) => r.querySelector(s);
+const CHUNK = 16 * 1024;
+const MAX_FILE = 250 * 1024 * 1024;
+const MAX_TEXT = 20000;
+const SAFE_TYPES = /^(image\/(png|jpeg|gif|webp|avif)|video\/(mp4|webm)|audio\/(mpeg|ogg|wav|webm|mp4|aac))$/;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+
+/* ---------- Transports ---------- */
+function rtcTransport(dc) {
+  dc.binaryType = 'arraybuffer';
+  const tr = {
+    onmessage: null, onclose: null,
+    send(d) { dc.send(d); },
+    get buffered() { return dc.bufferedAmount; },
+    close() { try { dc.close(); } catch (e) { /* already closed */ } }
+  };
+  dc.onmessage = e => tr.onmessage && tr.onmessage(e.data);
+  dc.onclose = () => tr.onclose && tr.onclose();
+  return tr;
+}
+function loopbackPair() {
+  function make() {
+    return { onmessage: null, onclose: null, buffered: 0, peer: null,
+      send(d) {
+        const copy = typeof d === 'string' ? d : d.slice(0);
+        const p = this.peer;
+        queueMicrotask(() => p.onmessage && p.onmessage(copy));
+      },
+      close() { const p = this.peer; queueMicrotask(() => p.onclose && p.onclose()); } };
+  }
+  const a = make(), b = make();
+  a.peer = b; b.peer = a;
+  return [a, b];
+}
+
+/* ---------- Chat pane ---------- */
+const PANE_HTML = `
+<section class="pane">
+  <div class="pane-h"><span class="pane-label"></span><span class="pill">Connected</span></div>
+  <div class="banner" hidden></div>
+  <div class="log" role="log" aria-live="polite"></div>
+  <div class="live" data-state="idle">
+    <div class="live-label"><i></i><span class="peer-label"></span><span>&nbsp;typing now</span></div>
+    <div class="live-text" aria-live="off"></div>
+  </div>
+  <form class="composer">
+    <textarea rows="2" aria-label="Message" placeholder="Type here. The other side sees it live. Enter sends, Shift+Enter adds a line." autocomplete="off"></textarea>
+    <div class="row">
+      <label class="sw"><input type="checkbox" class="live-toggle" checked> Show my typing live</label>
+      <span class="row">
+        <button type="button" class="attach">Attach files</button>
+        <input type="file" multiple hidden>
+        <button type="submit" class="primary">Send</button>
+      </span>
+    </div>
+  </form>
+</section>`;
+
+function mountPane(root, transport, opts) {
+  root.innerHTML = PANE_HTML;
+  const pane = $('.pane', root), log = $('.log', root), liveWrap = $('.live', root), liveBox = $('.live-text', root);
+  const ta = $('textarea', root), form = $('form', root), toggle = $('.live-toggle', root);
+  const fileIn = $('input[type=file]', root), banner = $('.banner', root), pill = $('.pill', root);
+  $('.pane-label', root).textContent = opts.label;
+  $('.peer-label', root).textContent = opts.peerLabel;
+
+  let liveOn = true, incoming = null, closed = false, queue = Promise.resolve();
+  const urls = [];
+
+  const send = obj => { try { transport.send(JSON.stringify(obj)); } catch (e) { /* channel gone */ } };
+  const toBottom = () => { log.scrollTop = log.scrollHeight; };
+  function bubble(mine) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + (mine ? 'mine' : 'theirs');
+    log.appendChild(d);
+    return d;
+  }
+  function note(text) {
+    const d = document.createElement('div');
+    d.className = 'note';
+    d.textContent = text;
+    log.appendChild(d);
+    toBottom();
+  }
+  function addMsg(text, mine) { bubble(mine).textContent = text; toBottom(); }
+
+  function showBlob(body, blob, name) {
+    const url = URL.createObjectURL(blob);
+    urls.push(url);
+    let media = null;
+    if (/^image\//.test(blob.type)) { media = document.createElement('img'); media.alt = cleanName(name); media.src = url; }
+    else if (/^video\//.test(blob.type)) { media = document.createElement('video'); media.controls = true; media.playsInline = true; media.src = url; }
+    else if (/^audio\//.test(blob.type)) { media = document.createElement('audio'); media.controls = true; media.src = url; }
+    if (media) body.appendChild(media);
+    const a = document.createElement('a');
+    a.href = url; a.download = cleanName(name); a.textContent = 'Save a copy';
+    body.appendChild(a);
+  }
+  function fileBubble(mine, name, size) {
+    const d = bubble(mine);
+    d.classList.add('file');
+    const h = document.createElement('div'); h.className = 'fname'; h.textContent = cleanName(name) + ' · ' + fmtSize(size);
+    const prog = document.createElement('div'); prog.className = 'prog';
+    const fill = document.createElement('i'); prog.appendChild(fill);
+    const body = document.createElement('div'); body.className = 'fbody';
+    d.append(h, prog, body);
+    toBottom();
+    return {
+      progress(p) { fill.style.width = Math.round(p * 100) + '%'; },
+      done(blob) { prog.remove(); showBlob(body, blob, name); toBottom(); },
+      fail(msg) { prog.remove(); body.textContent = msg; }
+    };
+  }
+
+  function setLive(text, typing) {
+    const has = !!(text && text.length);
+    liveWrap.dataset.state = has ? 'text' : (typing ? 'typing' : 'idle');
+    liveBox.textContent = has ? text : '';
+    liveBox.scrollTop = liveBox.scrollHeight;
+  }
+  function gone(msg) {
+    if (closed) return;
+    closed = true;
+    banner.hidden = false;
+    banner.textContent = msg;
+    pill.textContent = 'Closed'; pill.classList.add('off');
+    ta.disabled = true;
+    $('button[type=submit]', root).disabled = true;
+    $('.attach', root).disabled = true;
+    setLive('', false);
+  }
+
+  /* receive */
+  transport.onmessage = data => {
+    if (typeof data !== 'string') {
+      if (!incoming || incoming.skip) return;
+      incoming.chunks.push(data);
+      incoming.got += data.byteLength;
+      if (incoming.got > incoming.size) {
+        incoming.ui.fail('Dropped: the file was larger than announced.');
+        incoming.skip = true; incoming.chunks = [];
+        return;
+      }
+      incoming.ui.progress(incoming.got / (incoming.size || 1));
+      return;
+    }
+    let m;
+    try { m = JSON.parse(data); } catch (e) { return; }
+    if (!m || typeof m !== 'object') return;
+    switch (m.t) {
+      case 'live':
+        if (typeof m.text === 'string') setLive(m.text.slice(0, MAX_TEXT), false);
+        else setLive('', !!m.typing);
+        break;
+      case 'msg':
+        if (typeof m.text === 'string' && m.text.length) {
+          setLive('', false);
+          addMsg(m.text.slice(0, MAX_TEXT), false);
+        }
+        break;
+      case 'file-start': {
+        const size = Number(m.size);
+        if (!Number.isFinite(size) || size < 0) return;
+        const ui = fileBubble(false, m.name, size);
+        if (size > MAX_FILE) { ui.fail('Refused: file is over ' + fmtSize(MAX_FILE) + '.'); incoming = { skip: true }; return; }
+        incoming = { id: m.id, name: m.name, type: String(m.type || ''), size, got: 0, chunks: [], ui, skip: false };
+        break;
+      }
+      case 'file-end':
+        if (incoming && !incoming.skip && incoming.id === m.id) {
+          const type = SAFE_TYPES.test(incoming.type) ? incoming.type : 'application/octet-stream';
+          incoming.ui.done(new Blob(incoming.chunks, { type }));
+        }
+        incoming = null;
+        break;
+      case 'bye':
+        gone('The other person left. Nothing was saved. Use End and wipe to clear this screen.');
+        break;
+    }
+  };
+  transport.onclose = () => gone('The connection closed. Nothing was saved. Use End and wipe to clear this screen.');
+
+  /* compose */
+  function pushLive() {
+    if (closed) return;
+    send(liveOn ? { t: 'live', text: ta.value } : { t: 'live', text: null, typing: ta.value.length > 0 });
+  }
+  ta.addEventListener('input', pushLive);
+  toggle.addEventListener('change', () => { liveOn = toggle.checked; pushLive(); });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const text = ta.value.trim();
+    if (!text || closed) return;
+    send({ t: 'msg', text });
+    addMsg(text, true);
+    ta.value = '';
+    pushLive();
+  });
+
+  /* files */
+  async function sendFile(file) {
+    if (closed) return;
+    const ui = fileBubble(true, file.name, file.size);
+    const id = rid();
+    send({ t: 'file-start', id, name: file.name, type: file.type, size: file.size });
+    try {
+      let off = 0;
+      while (off < file.size) {
+        if (closed) throw new Error('closed');
+        while (transport.buffered > 1048576) await sleep(15);
+        const buf = await file.slice(off, off + CHUNK).arrayBuffer();
+        transport.send(buf);
+        off += buf.byteLength;
+        ui.progress(off / file.size);
+      }
+      send({ t: 'file-end', id });
+      ui.done(new Blob([file], { type: SAFE_TYPES.test(file.type) ? file.type : 'application/octet-stream' }));
+    } catch (e) {
+      ui.fail('Not sent: the connection closed.');
+    }
+  }
+  function queueFiles(list) {
+    for (const f of Array.from(list)) {
+      if (f.size > MAX_FILE) { note('"' + cleanName(f.name) + '" is over ' + fmtSize(MAX_FILE) + ' and was not sent.'); continue; }
+      queue = queue.then(() => sendFile(f)).catch(() => {});
+    }
+  }
+  $('.attach', root).addEventListener('click', () => fileIn.click());
+  fileIn.addEventListener('change', () => { queueFiles(fileIn.files); fileIn.value = ''; });
+  pane.addEventListener('dragover', e => { e.preventDefault(); pane.classList.add('drop'); });
+  pane.addEventListener('dragleave', () => pane.classList.remove('drop'));
+  pane.addEventListener('drop', e => { e.preventDefault(); pane.classList.remove('drop'); if (e.dataTransfer) queueFiles(e.dataTransfer.files); });
+
+  return {
+    destroy() {
+      if (!closed) send({ t: 'bye' });
+      closed = true;
+      transport.onmessage = null; transport.onclose = null;
+      transport.close();
+      urls.forEach(u => URL.revokeObjectURL(u));
+      urls.length = 0;
+      incoming = null;
+      root.textContent = '';
+    }
+  };
+}
+
+/* ---------- Connection flow ---------- */
+const connectEl = $('#connect'), sessionEl = $('#session'), statusEl = $('#status');
+const inviteOut = $('#invite-out'), replyIn = $('#reply-in'), inviteIn = $('#invite-in'), replyOut = $('#reply-out');
+const mkInvite = $('#mk-invite'), mkReply = $('#mk-reply'), connectBtn = $('#connect-btn');
+const copyInvite = $('#copy-invite'), copyReply = $('#copy-reply');
+let pc = null, panes = [], started = false;
+
+function setStatus(text, isErr) { statusEl.textContent = text || ''; statusEl.classList.toggle('err', !!isErr); }
+function show(which) { connectEl.hidden = which !== 'connect'; sessionEl.hidden = which !== 'session'; window.scrollTo(0, 0); }
+function rtcConfig() {
+  return { iceServers: $('#net').value === 'stun' ? [{ urls: 'stun:stun.l.google.com:19302' }] : [] };
+}
+function gathered(conn) {
+  return new Promise(resolve => {
+    if (conn.iceGatheringState === 'complete') return resolve();
+    const t = setTimeout(done, 7000);
+    function done() { clearTimeout(t); conn.removeEventListener('icegatheringstatechange', check); resolve(); }
+    function check() { if (conn.iceGatheringState === 'complete') done(); }
+    conn.addEventListener('icegatheringstatechange', check);
+  });
+}
+function closeLine() {
+  panes.forEach(p => p.destroy());
+  panes = [];
+  if (pc) { try { pc.close(); } catch (e) { /* ignore */ } pc = null; }
+  started = false;
+}
+function freshLine() {
+  closeLine();
+  [inviteOut, replyIn, inviteIn, replyOut].forEach(t => { t.value = ''; });
+  copyInvite.disabled = true; copyReply.disabled = true; connectBtn.disabled = true;
+  setStatus('');
+}
+function newConnection() {
+  pc = new RTCPeerConnection(rtcConfig());
+  const mine = pc;
+  pc.onconnectionstatechange = () => {
+    if (mine !== pc) return;
+    if (pc.connectionState === 'failed' && !started) {
+      setStatus('The connection could not be made. If you are on different networks, choose "Across the internet" on both sides and try again.', true);
+    }
+  };
+  return pc;
+}
+async function openSession() {
+  if (started || !pc) return;
+  started = true;
+  const code = await safetyCode(pc.localDescription.sdp, pc.remoteDescription.sdp);
+  const root = document.createElement('div');
+  $('#panes').className = 'panes';
+  $('#panes').replaceChildren(root);
+  panes.push(mountPane(root, rtcTransport(pc.__dc), { label: 'You', peerLabel: 'Them' }));
+  $('#mode').textContent = 'Direct, encrypted, browser to browser';
+  $('#safety').textContent = code;
+  $('#safety-wrap').hidden = false;
+  setStatus('');
+  show('session');
+}
+function watchChannel(dc) {
+  pc.__dc = dc;
+  const go = () => openSession().catch(err => setStatus('Could not start the session: ' + err.message, true));
+  if (dc.readyState === 'open') go(); else dc.onopen = go;
+}
+
+mkInvite.addEventListener('click', async () => {
+  freshLine();
+  mkInvite.disabled = true;
+  setStatus('Collecting connection details. This can take a few seconds.');
+  try {
+    const conn = newConnection();
+    watchChannel(conn.createDataChannel('openline', { ordered: true }));
+    await conn.setLocalDescription(await conn.createOffer());
+    await gathered(conn);
+    inviteOut.value = await pack({ t: 'offer', sdp: conn.localDescription.sdp });
+    copyInvite.disabled = false; connectBtn.disabled = false;
+    setStatus('Send the invitation to the other person, then paste their reply and press Connect.');
+  } catch (err) {
+    setStatus('Could not create the invitation: ' + err.message, true);
+  } finally { mkInvite.disabled = false; }
+});
+
+connectBtn.addEventListener('click', async () => {
+  try {
+    const m = await unpack(replyIn.value);
+    if (m.t !== 'answer' || typeof m.sdp !== 'string') throw new Error('That code is not a reply. Paste the reply you were sent.');
+    if (!pc) throw new Error('Create an invitation first.');
+    setStatus('Connecting...');
+    await pc.setRemoteDescription({ type: 'answer', sdp: m.sdp });
+  } catch (err) {
+    setStatus(err.message || 'That reply could not be read.', true);
+  }
+});
+
+mkReply.addEventListener('click', async () => {
+  const text = inviteIn.value;
+  freshLine();
+  inviteIn.value = text;
+  mkReply.disabled = true;
+  setStatus('Reading the invitation and collecting connection details.');
+  try {
+    const m = await unpack(text);
+    if (m.t !== 'offer' || typeof m.sdp !== 'string') throw new Error('That code is not an invitation. Paste the invitation you were sent.');
+    const conn = newConnection();
+    conn.ondatachannel = e => watchChannel(e.channel);
+    await conn.setRemoteDescription({ type: 'offer', sdp: m.sdp });
+    await conn.setLocalDescription(await conn.createAnswer());
+    await gathered(conn);
+    replyOut.value = await pack({ t: 'answer', sdp: conn.localDescription.sdp });
+    copyReply.disabled = false;
+    setStatus('Send your reply back. The line opens on both screens once they paste it.');
+  } catch (err) {
+    setStatus(err.message || 'That invitation could not be read.', true);
+  } finally { mkReply.disabled = false; }
+});
+
+async function copyFrom(area, btn) {
+  const label = btn.textContent;
+  try { await navigator.clipboard.writeText(area.value); }
+  catch (e) { area.focus(); area.select(); try { document.execCommand('copy'); } catch (e2) { /* manual copy */ } }
+  btn.textContent = 'Copied';
+  setTimeout(() => { btn.textContent = label; }, 1400);
+}
+copyInvite.addEventListener('click', () => copyFrom(inviteOut, copyInvite));
+copyReply.addEventListener('click', () => copyFrom(replyOut, copyReply));
+
+$('#demo').addEventListener('click', () => {
+  freshLine();
+  const [a, b] = loopbackPair();
+  const ra = document.createElement('div'), rb = document.createElement('div');
+  $('#panes').className = 'panes two';
+  $('#panes').replaceChildren(ra, rb);
+  panes.push(mountPane(ra, a, { label: 'Alice', peerLabel: 'Bob' }), mountPane(rb, b, { label: 'Bob', peerLabel: 'Alice' }));
+  $('#mode').textContent = 'Preview. Both sides run in this tab and nothing leaves your device.';
+  $('#safety-wrap').hidden = true;
+  show('session');
+});
+
+$('#end').addEventListener('click', () => {
+  freshLine();
+  $('#panes').replaceChildren();
+  show('connect');
+});
+
+if (!window.RTCPeerConnection) {
+  setStatus('This browser has no WebRTC, so live lines cannot be opened. The two-pane preview still works.', true);
+  mkInvite.disabled = true; mkReply.disabled = true;
+}
+})();
+</script>
+</body>
+</html>
