@@ -28,8 +28,8 @@ window.JNETWORK_CONFIG = {
 
   // Audience switcher: the "not what you're looking for?" links shown on every inner page.
   audiences: [
-    { id: "business", label: "I need a website or consulting", href: "business.html" },
-    { id: "employer", label: "I want to hire or review Jessey", href: "employer.html" },
-    { id: "content",  label: "I want to learn Articulate",     href: "content.html" }
+    { id: "employer", label: "My work",            href: "employer.html" },
+    { id: "business", label: "How I can help you", href: "business.html" },
+    { id: "contact",  label: "Contact me",         href: "contact.html" }
   ]
 };

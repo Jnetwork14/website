@@ -68,7 +68,7 @@
     '<p>© ' + new Date().getFullYear() + ' ' + esc(cfg.siteName || "JNetwork") + '</p>');
 
   function shortLabel(id) {
-    return { business: "Work with me", employer: "Hire me", content: "Learn" }[id] || id;
+    return { employer: "My work", business: "How I can help", contact: "Contact" }[id] || id;
   }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {

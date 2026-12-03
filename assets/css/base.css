@@ -8,6 +8,7 @@ body{margin:0;background:var(--c-bg);color:var(--c-text);font:400 var(--fs-base)
 body[data-page=business]{--c-accent:var(--c-accent-business);--c-link:var(--c-link-business);--c-grad:var(--c-grad-business)}
 body[data-page=employer]{--c-accent:var(--c-accent-employer);--c-link:var(--c-link-employer);--c-grad:var(--c-grad-employer)}
 body[data-page=content]{--c-accent:var(--c-accent-content);--c-link:var(--c-link-content);--c-grad:var(--c-grad-content)}
+body[data-page=contact]{--c-accent:var(--c-accent-content);--c-link:var(--c-link-content);--c-grad:var(--c-grad-content)}
 body[data-page=home]{--c-accent:var(--c-primary);--c-link:var(--c-link-home);--c-grad:var(--c-grad-home)}
 
 /* ---------- background: faint grid + midnight gradient, routed lines top right ---------- */
