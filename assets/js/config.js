@@ -11,7 +11,7 @@ window.JNETWORK_CONFIG = {
   // the endpoint + access key. Until then the form shows a "not switched on yet" message. No email address is stored in this public repo.
   contact: {
     endpoint: "https://api.web3forms.com/submit", // TODO: keep for Web3Forms, change for Formspree
-    accessKey: ""                                 // TODO: paste your Web3Forms access key (the form stays off until then)
+    accessKey: "4010654c-e8f6-4356-8bd5-bb155ac36682" // Web3Forms public form key
   },
 
   // Click + page analytics. GoatCounter is free, cookie-less and works on static hosting.
