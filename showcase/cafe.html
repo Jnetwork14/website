@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stoep Café | Sample site by JNetwork</title>
+<meta name="description" content="Sample website for a fictional café with a tabbed menu and live open/closed status, built by JNetwork.">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--cream:#fbf4e8;--ink:#2b2118;--muted:#6f5f50;--terra:#c0562f;--terra-d:#933d1d;--green:#3f5a3a;--line:#e5d6bf}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 1rem/1.7 "DM Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1;margin:0 0 .5em}
+.demo{background:#0b1220;color:#e8edf6;font:600 .85rem/1.4 system-ui,sans-serif;padding:.6rem 1rem;display:flex;gap:.5rem 1.25rem;flex-wrap:wrap;justify-content:space-between}
+.demo a{color:#7fd8ff}
+.w{max-width:60rem;margin:0 auto;padding:0 1.25rem}
+header.s{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem 1.5rem;padding:1.1rem 0}
+.logo{font:800 1.6rem Fraunces,serif;color:var(--terra-d);text-decoration:none}
+nav a{margin-left:1.25rem;text-decoration:none;font-weight:700;color:var(--ink)}
+nav a:hover{color:var(--terra)}
+.hero{padding:2.5rem 0 3.5rem;display:grid;gap:2rem;align-items:center}
+@media(min-width:48rem){.hero{grid-template-columns:1.2fr .8fr}}
+.hero h1{font-size:clamp(2.4rem,6vw,4rem);font-weight:800}
+.hero p{color:var(--muted);font-size:1.1rem;max-width:32rem}
+.status{display:inline-flex;align-items:center;gap:.55rem;background:#fff;border:1px solid var(--line);border-radius:999px;padding:.4rem 1rem;font-weight:700}
+.dot{width:.7rem;height:.7rem;border-radius:50%;background:#999}
+.status[data-open=yes] .dot{background:#2f9e4f}.status[data-open=no] .dot{background:#c0392b}
+.mug{justify-self:center;width:min(100%,18rem);aspect-ratio:1;border-radius:50%;background:var(--terra);display:grid;place-items:center}
+.mug svg{width:60%}
+section{padding:2.5rem 0}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.tab{font:inherit;font-weight:700;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;color:var(--ink)}
+.tab[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}
+.tab:focus-visible,a:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+.menu{list-style:none;padding:0;margin:0;max-width:40rem}
+.menu li{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0;border-bottom:1px dashed var(--line)}
+.menu b{white-space:nowrap;color:var(--terra-d)}
+.menu small{display:block;color:var(--muted)}
+.hours{list-style:none;padding:0;margin:0;max-width:26rem}
+.hours li{display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--line)}
+.hours li.today{font-weight:700;color:var(--terra-d)}
+footer{padding:2rem 0;color:var(--muted);font-size:.92rem;border-top:1px solid var(--line)}
+a{color:var(--terra-d)}
+</style>
+</head>
+<body>
+<div class="demo"><span>Sample site for a fictional business. Built by JNetwork.</span><a href="index.html">← Back to the showcase</a></div>
+<div class="w">
+<header class="s"><a class="logo" href="#top">Stoep Café</a><nav aria-label="Café"><a href="#menu">Menu</a><a href="#hours">Hours</a></nav></header>
+<main id="top">
+<div class="hero"><div>
+<h1>Slow mornings, proper coffee.</h1>
+<p>Fresh-baked rusks, big breakfasts and a shady stoep. Dogs welcome, load-shedding backup power on, and free Wi-Fi if you need to get some work done.</p>
+<span class="status" id="status" data-open="" aria-live="polite"><span class="dot"></span><span id="stext">Checking hours…</span></span></div>
+<div class="mug" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke="#fbf4e8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 38h48v26a16 16 0 0 1-16 16H38a16 16 0 0 1-16-16z"/><path d="M70 46h6a8 8 0 0 1 0 16h-6"/><path d="M36 28c-4-5 4-8 0-13M50 28c-4-5 4-8 0-13M64 28c-4-5 4-8 0-13"/></svg></div></div>
+<section id="menu"><h2>Menu</h2>
+<div class="tabs" role="tablist" aria-label="Menu sections" id="tabs"></div>
+<ul class="menu" id="items" role="tabpanel" tabindex="0"></ul></section>
+<section id="hours"><h2>Opening hours</h2><ul class="hours" id="hlist"></ul>
+<p style="color:var(--muted)">Times shown in South African time.</p></section>
+</main>
+<footer>Stoep Café is a made-up business used to demonstrate a JNetwork website. Menu, prices and hours are examples. <a href="index.html">Back to the showcase</a></footer>
+</div>
+<script>
+var MENU={"Breakfast":[["Farm breakfast","Eggs, bacon, grilled tomato, toast",98],["Buttermilk pancakes","Banana, honey, cinnamon",72],["Avo on rye","Poached egg, chilli flakes",84]],
+"Coffee":[["Flat white","Double shot, silky milk",38],["Cappuccino","",36],["Rooibos latte","Caffeine-free",39],["Iced coffee","Cold brew over ice",42]],
+"Bakes":[["Buttermilk rusk","Baked fresh daily",18],["Milk tart slice","Cinnamon dusted",36],["Koeksister","Syrupy and sticky",22]]};
+var HOURS=[[0,"Sunday",8,14],[1,"Monday",7,16],[2,"Tuesday",7,16],[3,"Wednesday",7,16],[4,"Thursday",7,16],[5,"Friday",7,17],[6,"Saturday",7,15]];
+var tabs=document.getElementById("tabs"),items=document.getElementById("items"),names=Object.keys(MENU);
+function show(n){names.forEach(function(k,i){var b=tabs.children[i];b.setAttribute("aria-selected",k===n);b.tabIndex=k===n?0:-1});
+items.innerHTML=MENU[n].map(function(r){return "<li><span>"+r[0]+(r[1]?"<small>"+r[1]+"</small>":"")+"</span><b>R"+r[2]+"</b></li>"}).join("")}
+names.forEach(function(n,i){var b=document.createElement("button");b.className="tab";b.type="button";b.setAttribute("role","tab");b.textContent=n;
+b.onclick=function(){show(n)};
+b.onkeydown=function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;var j=(i+d+names.length)%names.length;show(names[j]);tabs.children[j].focus()};
+tabs.appendChild(b)});show(names[0]);
+function pad(n){return (n<10?"0":"")+n}
+function sast(){var p=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Johannesburg",weekday:"short",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date()),o={};
+p.forEach(function(x){o[x.type]=x.value});var d=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(o.weekday);return {d:d,h:(+o.hour%24)+(+o.minute)/60}}
+var t=sast(),today=HOURS[t.d],open=t.h>=today[2]&&t.h<today[3];
+var s=document.getElementById("status");s.setAttribute("data-open",open?"yes":"no");
+document.getElementById("stext").textContent=open?"Open now, until "+pad(today[3])+":00":"Closed now. Opens "+(t.h<today[2]?"today at "+pad(today[2])+":00":"tomorrow at "+pad(HOURS[(t.d+1)%7][2])+":00");
+document.getElementById("hlist").innerHTML=HOURS.slice(1).concat([HOURS[0]]).map(function(h){return '<li'+(h[0]===t.d?' class="today"':'')+'><span>'+h[1]+'</span><span>'+pad(h[2])+':00 – '+pad(h[3])+':00</span></li>'}).join("");
+</script>
+</body>
+</html>

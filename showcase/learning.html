@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branching scenario | Sample e-learning by JNetwork</title>
+<meta name="description" content="Sample self-contained branching scenario of the kind that can be embedded in Articulate Rise 360, built by JNetwork.">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#1c2733;--muted:#586678;--blue:#1d5fd1;--blue-d:#1747a0;--ok:#1d7a45;--okbg:#e5f5ec;--bad:#a8321f;--badbg:#fbe9e5;--line:#d5deeb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.demo{background:#0b1220;color:#e8edf6;font:600 .85rem/1.4 system-ui,sans-serif;padding:.6rem 1rem;display:flex;gap:.5rem 1.25rem;flex-wrap:wrap;justify-content:space-between}
+.demo a{color:#7fd8ff}
+.w{max-width:44rem;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}
+.lead{color:var(--muted);margin:0 0 1.25rem}
+.bar{height:.5rem;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:.4rem}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .35s}
+.step{color:var(--muted);font-size:.9rem;margin:0 0 1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.4rem}
+.say{border-left:4px solid var(--blue);background:#eef3fc;padding:.8rem 1rem;border-radius:0 10px 10px 0;margin:0 0 1.1rem}
+.who{display:block;font-weight:700;font-size:.85rem;color:var(--blue-d)}
+.opts{display:grid;gap:.6rem;margin:0;padding:0;list-style:none}
+.opt{width:100%;text-align:left;font:inherit;background:#fff;border:1.5px solid #9db3d6;border-radius:10px;padding:.8rem 1rem;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--blue);background:#f5f8fe}
+.opt:focus-visible,.go:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt.good{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.fb{margin:1rem 0 0;padding:.8rem 1rem;border-radius:10px;font-weight:600}
+.fb.good{background:var(--okbg);color:#0f4f2b}.fb.bad{background:var(--badbg);color:#6e1f12}
+.go{margin-top:1rem;font:inherit;font-weight:700;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:.7rem 1.6rem;cursor:pointer}
+.go:hover{background:var(--blue-d)}
+.score{font-size:2.4rem;font-weight:800;margin:.25rem 0}
+</style>
+</head>
+<body>
+<div class="demo"><span>Sample e-learning component. Built by JNetwork.</span><a href="index.html">← Back to the showcase</a></div>
+<div class="w">
+<h1>The upset customer</h1>
+<p class="lead">A short branching scenario. Pick the response you think works best. Each choice changes what happens next.</p>
+<div class="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="fill"></i></div>
+<p class="step" id="step"></p>
+<div class="card" id="card" aria-live="polite"></div>
+</div>
+<script>
+var S=[
+{who:"Customer",say:"I ordered this a week ago and it still hasn't arrived. This is ridiculous!",opts:[
+["Explain that delays are common this time of year.",0,"This sounds like an excuse. The customer wants to feel heard first."],
+["Say sorry for the wait and ask for the order number.",2,"Good. You acknowledged the problem and moved toward a fix."],
+["Ask them to calm down so you can help.",0,"Telling someone to calm down usually makes things worse."]]},
+{who:"Customer",say:"It's 4417. And I've already phoned twice and nobody called me back.",opts:[
+["Say you will look into it and be in touch soon.",1,"Okay, but “soon” is vague, and the customer has already been let down twice."],
+["Check the order now and tell them exactly what you find.",2,"Good. A concrete answer builds trust right away."],
+["Tell them the other agents should have called back.",0,"Blaming colleagues does not help the customer."]]},
+{who:"You (the order is stuck at the courier)",say:"The parcel has been at the depot since Tuesday. What do you offer?",opts:[
+["Offer to reship today at no cost and confirm by email.",2,"Strong. You solved it and gave a clear next step in writing."],
+["Promise it will arrive tomorrow.",0,"You cannot guarantee that. A broken promise would be the third failure."],
+["Tell them to contact the courier.",0,"This hands the problem back to the customer."]]}
+];
+var i=0,pts=0,card=document.getElementById("card"),fill=document.getElementById("fill"),bar=document.getElementById("bar"),stp=document.getElementById("step");
+function prog(p){fill.style.width=p+"%";bar.setAttribute("aria-valuenow",Math.round(p))}
+function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML}
+function render(){var s=S[i];stp.textContent="Step "+(i+1)+" of "+S.length;prog(i/S.length*100);
+card.innerHTML='<p class="say"><span class="who">'+esc(s.who)+'</span>'+esc(s.say)+'</p><ul class="opts">'+s.opts.map(function(o,k){return '<li><button class="opt" type="button" data-k="'+k+'">'+esc(o[0])+'</button></li>'}).join("")+'</ul><div id="fb"></div>';
+card.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){pick(+b.dataset.k)}})}
+function pick(k){var s=S[i],o=s.opts[k],cls=o[1]===2?"good":"bad";pts+=o[1];
+card.querySelectorAll(".opt").forEach(function(b,j){b.disabled=true;if(j===k)b.classList.add(cls);else if(s.opts[j][1]===2)b.classList.add("good")});
+var last=i===S.length-1;
+document.getElementById("fb").innerHTML='<p class="fb '+cls+'">'+esc(o[2])+'</p><button class="go" type="button" id="go">'+(last?"See my result":"Continue")+'</button>';
+var g=document.getElementById("go");g.focus();g.onclick=function(){i++;last?end():render()}}
+function end(){prog(100);stp.textContent="Complete";var max=S.length*2,pc=Math.round(pts/max*100);
+var msg=pc>=80?"Excellent. You listened first, gave facts and fixed the problem.":pc>=50?"Good start. Aim to acknowledge, check the facts, then commit to a clear next step.":"Worth another go. Listen first, avoid excuses, and give the customer a concrete answer.";
+card.innerHTML='<h2 style="margin:0">Your result</h2><p class="score">'+pc+'%</p><p>'+msg+'</p><button class="go" type="button" id="again">Try again</button>';
+document.getElementById("again").onclick=function(){i=0;pts=0;render()}}
+render();
+</script>
+</body>
+</html>
