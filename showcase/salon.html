@@ -20,14 +20,14 @@ p{margin:0 0 1.25rem;max-width:30rem}
 a{color:inherit}
 .demo{background:#0b1220;color:#e8edf6;font:500 .85rem/1.4 system-ui,sans-serif;padding:.6rem 1rem;display:flex;gap:.5rem 1.25rem;flex-wrap:wrap;justify-content:space-between;position:relative;z-index:12}
 .demo a{color:#7fd8ff;margin-left:.75rem}
-.nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(251,244,239,.55)}
+.nav{position:sticky;top:0;z-index:10;background:rgba(251,244,239,.9)}
 .nav .w{display:flex;justify-content:space-between;align-items:center;padding-top:.9rem;padding-bottom:.9rem}
 .logo{font:600 1.6rem "Cormorant Garamond",serif;text-decoration:none;letter-spacing:.02em}
 .nav a.l{margin-left:1.5rem;text-decoration:none;font-weight:400;font-size:.95rem}
 .nav a.l:hover{color:var(--rose)}
 @media(max-width:34rem){.nav a.l:nth-child(-n+2){display:none}.nav a.l{margin-left:1.1rem}}
 .w{max-width:72rem;margin:0 auto;padding:0 1.5rem}
-#bg,#strands{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#bg,#strands{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;will-change:transform;transform:translateZ(0)}
 .strand{fill:none;stroke:var(--rose);stroke-width:.2;stroke-linecap:round;opacity:.4;stroke-dasharray:1;stroke-dashoffset:1}
 main,footer{position:relative;z-index:1}
 .screen{min-height:100svh;display:flex;align-items:center;padding:clamp(5rem,12vw,9rem) 0}
@@ -57,7 +57,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .center{text-align:center;max-width:40rem;margin:0 auto}
 .center p{margin-left:auto;margin-right:auto}
 .center .ico{width:5.5rem;margin:0 auto 1.5rem;display:block}
-.card{background:rgba(255,255,255,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.85);border-radius:28px;padding:clamp(1.5rem,4vw,2.5rem)}
+.card{background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.85);border-radius:28px;padding:clamp(1.5rem,4vw,2.5rem)}
 form{display:grid;gap:1rem}
 label{display:grid;gap:.3rem;font-size:.82rem;color:var(--muted);letter-spacing:.04em}
 input,select,textarea{font:inherit;font-size:1rem;color:var(--ink);background:#fff;border:1.5px solid rgba(42,29,36,.18);border-radius:12px;padding:.8rem .95rem;width:100%}
@@ -83,7 +83,7 @@ footer .fine{color:var(--muted);font-size:.85rem;margin:2rem 0 0;max-width:none}
 
 <svg id="bg" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
 <defs><linearGradient id="bgrad" x1="0" y1="0" x2="1" y2="1"><stop id="s1" offset="0" stop-color="#f6d4cf"/><stop id="s2" offset="1" stop-color="#f1b9b0"/></linearGradient></defs>
-<path id="blob" fill="url(#bgrad)"/><path id="blob2" fill="#fff" fill-opacity=".38"/></svg>
+<rect id="wash" width="100" height="100" fill="#fbf4ef"/><path id="blob" fill="url(#bgrad)"/><path id="blob2" fill="#fff" fill-opacity=".38"/></svg>
 <svg id="strands" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
 <path class="strand" pathLength="1" d="M-5 8C18 2 30 24 22 40S6 66 30 78 70 84 105 96"/>
 <path class="strand" pathLength="1" d="M105 4C82 14 70 30 78 46S96 66 72 80 30 92-5 104"/>
@@ -212,28 +212,39 @@ d="M"+p[0][0].toFixed(2)+" "+p[0][1].toFixed(2);
 for(i=0;i<n;i++){var p0=p[(i+n-1)%n],p1=p[i],p2=p[(i+1)%n],p3=p[(i+2)%n];
 d+="C"+(p1[0]+(p2[0]-p0[0])/6).toFixed(2)+" "+(p1[1]+(p2[1]-p0[1])/6).toFixed(2)+" "+(p2[0]-(p3[0]-p1[0])/6).toFixed(2)+" "+(p2[1]-(p3[1]-p1[1])/6).toFixed(2)+" "+p2[0].toFixed(2)+" "+p2[1].toFixed(2)}
 return d+"Z"}
-var blob=document.getElementById("blob"),blob2=document.getElementById("blob2"),s1=document.getElementById("s1"),s2=document.getElementById("s2");
-var secs=[].slice.call(document.querySelectorAll("[data-k]")),anch=[],H=1,docH=1;
+var blob=document.getElementById("blob"),blob2=document.getElementById("blob2"),s1=document.getElementById("s1"),s2=document.getElementById("s2"),wash=document.getElementById("wash");
+var secs=[].slice.call(document.querySelectorAll("[data-k]")),anch=[],artC=[],H=1,W=0,docH=1;
 var strands=[].slice.call(document.querySelectorAll(".strand")),arts=[].slice.call(document.querySelectorAll(".art"));
 var hA=document.getElementById("hA"),hB=document.getElementById("hB");
-function measure(){H=window.innerHeight;docH=document.documentElement.scrollHeight;var y=window.pageYOffset;
-anch=secs.map(function(s){var r=s.getBoundingClientRect();return y+r.top+r.height/2-H/2})}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function frame(){var y=window.pageYOffset,i=0,t=0;
-for(i=anch.length-2;i>=0;i--){if(y>=anch[i])break}
-if(i<0){i=0;t=0}else{t=clamp((y-anch[i])/(anch[i+1]-anch[i]),0,1)}
-t=t*t*(3-2*t);var a=KF[i],b=KF[Math.min(i+1,KF.length-1)];
+function measure(){arts.forEach(function(el){el.style.transform="none"});
+H=window.innerHeight;W=window.innerWidth;docH=document.documentElement.scrollHeight;var y=window.pageYOffset;
+anch=secs.map(function(s){var r=s.getBoundingClientRect();return y+r.top+r.height/2-H/2});
+artC=arts.map(function(el){var r=el.getBoundingClientRect();return y+r.top+r.height/2})}
+/* ys = smoothed scroll (drives the morph); y = real scroll (drives parallax so it never drifts from the page) */
+function draw(ys,y){var i,t=0;
+for(i=anch.length-2;i>=0;i--){if(ys>=anch[i])break}
+if(i<0){i=0}else{t=clamp((ys-anch[i])/(anch[i+1]-anch[i]),0,1);t=clamp((t-.18)/.64,0,1);t=t*t*(3-2*t)}
+var a=KF[i],b=KF[Math.min(i+1,KF.length-1)];
 var r=a.r.map(function(v,k){return mix(v,b.r[k],t)}),cx=mix(a.cx,b.cx,t),cy=mix(a.cy,b.cy,t);
 blob.setAttribute("d",shape(cx,cy,r));blob2.setAttribute("d",shape(cx+(50-cx)*.18,cy+4,r.map(function(v){return v*.58})));
-s1.setAttribute("stop-color",mc(a.A,b.A,t));s2.setAttribute("stop-color",mc(a.B,b.B,t));document.body.style.background=mc(a.G,b.G,t);
-var p=clamp(y/Math.max(1,docH-H),0,1);
-strands.forEach(function(s,k){s.style.strokeDashoffset=String(1-clamp(p*1.15-k*.12,0,1))});
-var open=26-24*clamp(y/(H*.9),0,1);hA.setAttribute("transform","rotate("+open.toFixed(1)+" 100 100)");hB.setAttribute("transform","rotate("+(-open).toFixed(1)+" 100 100)");
-arts.forEach(function(el){var r=el.getBoundingClientRect(),d=clamp((r.top+r.height/2-H/2)/H,-1,1);el.style.transform="translateY("+(d*-34).toFixed(1)+"px) rotate("+(d*6).toFixed(1)+"deg)"})}
-var tick=false;function req(){if(!tick){tick=true;requestAnimationFrame(function(){tick=false;frame()})}}
-function init(){measure();frame()}
-if(reduce){measure();var k=KF[0];blob.setAttribute("d",shape(k.cx,k.cy,k.r));blob2.setAttribute("d",shape(k.cx-4,k.cy+4,k.r.map(function(v){return v*.58})));hA.setAttribute("transform","rotate(14 100 100)");hB.setAttribute("transform","rotate(-14 100 100)")}
-else{init();window.addEventListener("scroll",req,{passive:true});window.addEventListener("resize",function(){measure();req()});window.addEventListener("load",init);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(init)}
+s1.setAttribute("stop-color",mc(a.A,b.A,t));s2.setAttribute("stop-color",mc(a.B,b.B,t));wash.setAttribute("fill",mc(a.G,b.G,t));
+var p=clamp(ys/Math.max(1,docH-H),0,1);
+strands.forEach(function(s,k){s.style.strokeDashoffset=(1-clamp(p*1.15-k*.12,0,1)).toFixed(4)});
+var open=26-24*clamp(ys/(H*.9),0,1);hA.setAttribute("transform","rotate("+open.toFixed(1)+" 100 100)");hB.setAttribute("transform","rotate("+(-open).toFixed(1)+" 100 100)");
+arts.forEach(function(el,k){var d=clamp((artC[k]-y-H/2)/H,-1,1);el.style.transform="translate3d(0,"+(d*-34).toFixed(1)+"px,0) rotate("+(d*6).toFixed(1)+"deg)"})}
+/* eased follow: the morph glides toward the real scroll position instead of snapping to it */
+var cur=0,last=0,running=false;
+function loop(now){var y=window.pageYOffset,dt=Math.min(64,now-last);last=now;
+cur+=(y-cur)*(1-Math.exp(-dt/120));if(Math.abs(y-cur)<.4)cur=y;
+draw(cur,y);if(cur!==y)requestAnimationFrame(loop);else running=false}
+function kick(){if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
+function init(){measure();cur=window.pageYOffset;draw(cur,cur)}
+if(reduce){measure();var k0=KF[0];blob.setAttribute("d",shape(k0.cx,k0.cy,k0.r));blob2.setAttribute("d",shape(k0.cx-4,k0.cy+4,k0.r.map(function(v){return v*.58})));hA.setAttribute("transform","rotate(14 100 100)");hB.setAttribute("transform","rotate(-14 100 100)")}
+else{init();window.addEventListener("scroll",kick,{passive:true});
+/* only re-measure when the width changes, so mobile address-bar show/hide cannot make the shapes jump */
+window.addEventListener("resize",function(){if(window.innerWidth!==W){measure();kick()}});
+window.addEventListener("load",function(){init()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){init()})}
 })();
 </script>
 </body>
