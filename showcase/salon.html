@@ -25,7 +25,7 @@ a{color:inherit}
 .logo{font:600 1.6rem "Cormorant Garamond",serif;text-decoration:none;letter-spacing:.02em}
 .nav a.l{margin-left:1.5rem;text-decoration:none;font-weight:400;font-size:.95rem}
 .nav a.l:hover{color:var(--rose)}
-@media(max-width:34rem){.nav a.l:nth-child(-n+2){display:none}.nav a.l{margin-left:1.1rem}}
+@media(max-width:34rem){.nav a.l:nth-child(-n+3){display:none}.nav a.l{margin-left:1.1rem}}
 .w{max-width:72rem;margin:0 auto;padding:0 1.5rem}
 #bg,#strands{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;will-change:transform;transform:translateZ(0)}
 .strand{fill:none;stroke:var(--rose);stroke-width:.2;stroke-linecap:round;opacity:.4;stroke-dasharray:1;stroke-dashoffset:1}
@@ -41,7 +41,23 @@ main,footer{position:relative;z-index:1}
 .btn.o:hover{background:var(--ink);border-color:var(--ink);color:#fbf4ef}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #4a55e0;outline-offset:3px}
 .art{display:grid;place-items:center;will-change:transform}
+.art{position:relative}
 .art svg{width:min(100%,26rem);height:auto;overflow:visible}
+.art svg.over{position:absolute;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(42,29,36,.25))}
+.art svg.sc{width:11rem;left:-2rem;bottom:-1.5rem}
+.art svg.cb{width:9rem;right:-1.5rem;bottom:-1rem}
+@media(max-width:52rem){.art svg.sc{left:0;width:9rem}.art svg.cb{right:0;width:7.5rem}}
+.ph{position:relative;overflow:hidden;background:#e9dcd2;box-shadow:0 34px 60px -30px rgba(42,29,36,.5)}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.arch{border-radius:999px 999px 28px 28px}
+.blobf{border-radius:46% 54% 42% 58%/52% 44% 56% 48%}
+.circ{border-radius:50%}
+.art .ph.m{width:min(100%,22rem);aspect-ratio:4/5}
+.art .cp{position:absolute;width:9.5rem;aspect-ratio:1;left:0;bottom:2%;border:5px solid #fbf4ef}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;max-width:44rem;margin:3.5rem auto 0}
+.duo figure{margin:0}.duo .dn{margin-top:3.5rem}
+.duo .ph{aspect-ratio:2/3}
+.duo figcaption{margin-top:.9rem;text-align:center;font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:var(--rose);font-weight:500}
 .cue{display:inline-flex;align-items:center;gap:.7rem;margin-top:3.5rem;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .cue i{display:block;width:1px;height:3rem;background:var(--ink);transform-origin:top;animation:cue 2.2s ease-in-out infinite}
 @keyframes cue{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
@@ -92,7 +108,7 @@ footer .fine{color:var(--muted);font-size:.85rem;margin:2rem 0 0;max-width:none}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d9dde3"/><stop offset="1" stop-color="#a9b0ba"/></linearGradient></defs></svg>
 
-<header class="nav"><div class="w"><a class="logo" href="#top">Rosewood</a><nav aria-label="Salon"><a class="l" href="#cut">Cut</a><a class="l" href="#colour">Colour</a><a class="l" href="#prices">Prices</a><a class="l" href="#book">Book</a></nav></div></header>
+<header class="nav"><div class="w"><a class="logo" href="#top">Rosewood</a><nav aria-label="Salon"><a class="l" href="#cut">Cut</a><a class="l" href="#colour">Colour</a><a class="l" href="#journey">Journey</a><a class="l" href="#prices">Prices</a><a class="l" href="#book">Book</a></nav></div></header>
 
 <main>
 <section class="screen" id="top" data-k="0"><div class="w"><div class="grid">
@@ -101,7 +117,7 @@ footer .fine{color:var(--muted);font-size:.85rem;margin:2rem 0 0;max-width:none}
 <p class="rv d2">A calm studio for cuts, colour and care. Unhurried appointments and honest advice.</p>
 <div class="btns rv d2"><a class="btn" href="#book">Book a visit</a><a class="btn o" href="#cut">Explore</a></div>
 <span class="cue rv d2"><i></i>Scroll</span></div>
-<div class="art" aria-hidden="true"><svg viewBox="-30 -30 260 260"><g transform="rotate(-30 100 100)">
+<div class="art"><div class="ph arch m"><img src="img/salon-hero.jpg" width="720" height="900" fetchpriority="high" alt="Long, glossy, wavy dark hair seen from behind"></div><svg class="over sc" aria-hidden="true" viewBox="-30 -30 260 260"><g transform="rotate(-30 100 100)">
 <g id="hA" transform="rotate(26 100 100)"><path d="M95 104 100 6 106 104Z" fill="url(#metal)" stroke="#2a1d24" stroke-width="1.6" stroke-linejoin="round"/><path d="M100 104 86 136" stroke="#2a1d24" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="152" r="19" fill="none" stroke="#b76e5a" stroke-width="7"/></g>
 <g id="hB" transform="rotate(-26 100 100)"><path d="M94 104 100 6 105 104Z" fill="url(#metal)" stroke="#2a1d24" stroke-width="1.6" stroke-linejoin="round"/><path d="M100 104 114 136" stroke="#2a1d24" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="152" r="19" fill="none" stroke="#b76e5a" stroke-width="7"/></g>
 <circle cx="100" cy="104" r="5.5" fill="#b76e5a" stroke="#2a1d24" stroke-width="1.5"/></g></svg></div>
@@ -111,7 +127,7 @@ footer .fine{color:var(--muted);font-size:.85rem;margin:2rem 0 0;max-width:none}
 <div><span class="eyebrow rv">01 · Cut</span><h2 class="rv d1">Cuts that <em>move</em> with you.</h2>
 <p class="rv d2">We start with how you live: how long you give it each morning and how it falls when it dries. Then we shape it to suit you, not a photo.</p>
 <ul class="facts rv d2"><li>Consultation, wash and blow-dry included</li><li>Cuts from R320</li><li>About 60 minutes, never rushed</li></ul></div>
-<div class="art" aria-hidden="true"><svg viewBox="0 0 200 200"><g transform="rotate(-14 100 100)">
+<div class="art"><div class="ph blobf m"><img src="img/salon-bob.jpg" width="720" height="900" loading="lazy" alt="Shoulder-length dark bob, side profile in soft window light"></div><svg class="over cb" aria-hidden="true" viewBox="0 0 200 200"><g transform="rotate(-14 100 100)">
 <rect x="18" y="58" width="164" height="30" rx="15" fill="rgba(255,255,255,.7)" stroke="#2a1d24" stroke-width="1.6"/>
 <path d="M30 88v40M41 88v46M52 88v40M63 88v46M74 88v40M85 88v46M96 88v40M107 88v46M118 88v40M129 88v46M140 88v40M151 88v46M162 88v40M172 88v34" stroke="#2a1d24" stroke-width="2.4" stroke-linecap="round" fill="none"/>
 <path d="M30 73h140" stroke="#b76e5a" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/></g></svg></div>
@@ -135,15 +151,21 @@ footer .fine{color:var(--muted);font-size:.85rem;margin:2rem 0 0;max-width:none}
 <div><span class="eyebrow rv">03 · Care</span><h2 class="rv d1">Care between <em>visits</em>.</h2>
 <p class="rv d2">Treatments that bring the shine back, and simple aftercare so your style lasts well beyond the day you leave the chair.</p>
 <ul class="facts rv d2"><li>Deep conditioning treatment R240</li><li>Braids and styling from R450</li><li>Aftercare plan with every visit</li></ul></div>
-<div class="art" aria-hidden="true"><svg viewBox="0 0 200 200">
+<div class="art"><svg aria-hidden="true" viewBox="0 0 200 200">
 <ellipse cx="100" cy="82" rx="58" ry="70" fill="rgba(255,255,255,.6)" stroke="#b76e5a" stroke-width="7"/>
 <ellipse cx="100" cy="82" rx="47" ry="59" fill="none" stroke="#2a1d24" stroke-width="1.3"/>
 <path d="M70 48 96 24M62 66 84 44" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
 <rect x="92" y="150" width="16" height="42" rx="8" fill="#b76e5a" stroke="#2a1d24" stroke-width="1.5"/>
-<path d="M168 28v22M157 39h22M34 140v16M26 148h16" stroke="#b76e5a" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+<path d="M168 28v22M157 39h22M34 140v16M26 148h16" stroke="#b76e5a" stroke-width="2.4" stroke-linecap="round"/></svg><div class="ph circ cp"><img src="img/salon-comb.jpg" width="298" height="518" loading="lazy" alt="Wooden comb resting on soft linen"></div></div>
 </div></div></section>
 
-<section class="screen" id="prices" data-k="4"><div class="w"><div class="center">
+<section class="screen" id="journey" data-k="4"><div class="w"><div class="center">
+<span class="eyebrow rv">Hair journey</span><h2 class="rv d1">From plain to <em>personal</em>.</h2>
+<p class="rv d2">Small changes, big difference: layers, movement and a cut that suits the way you live.</p></div>
+<div class="duo"><figure class="rv"><div class="ph arch"><img src="img/salon-before.jpg" width="520" height="817" loading="lazy" alt="Straight, one-length dark hair seen from behind"></div><figcaption>Before</figcaption></figure>
+<figure class="rv d1 dn"><div class="ph arch"><img src="img/salon-after.jpg" width="540" height="814" loading="lazy" alt="Soft layered, wavy hair seen in profile in a bright salon"></div><figcaption>After</figcaption></figure></div></div></section>
+
+<section class="screen" id="prices" data-k="5"><div class="w"><div class="center">
 <svg class="ico rv" viewBox="0 0 160 130" fill="rgba(255,255,255,.7)" stroke="#2a1d24" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M40 28h66a26 26 0 0 1 0 52H40z"/><path d="M40 28 20 22v64l20-6z"/><path d="M68 80h26l-8 44H62z"/><path d="M10 40c-4 3-4 7 0 10M6 56c-5 3-5 8 0 12" fill="none" stroke="#b76e5a"/></svg>
 <span class="eyebrow rv">Services</span><h2 class="rv d1">Prices, <em>simply</em>.</h2>
 <ul class="price rv d2" style="text-align:left">
@@ -155,7 +177,7 @@ footer .fine{color:var(--muted);font-size:.85rem;margin:2rem 0 0;max-width:none}
 <li><span>Full refresh<small>Cut, colour and treatment together</small></span><b>from R1,250</b></li></ul>
 </div></div></section>
 
-<section class="screen" id="book" data-k="5"><div class="w"><div class="grid">
+<section class="screen" id="book" data-k="6"><div class="w"><div class="grid">
 <div><span class="eyebrow rv">Visit us</span><h2 class="rv d1">Book your <em>visit</em>.</h2>
 <p class="rv d2">Tell us what you have in mind and a day that suits you. We confirm by message within one working day.</p>
 <ul class="hours rv d2"><li><span>Mon to Fri</span><span>08:30 – 17:30</span></li><li><span>Saturday</span><span>08:00 – 15:00</span></li><li><span>Sunday and public holidays</span><span>Closed</span></li></ul></div>
@@ -200,6 +222,7 @@ var KF=[
 {cx:28,cy:52,r:[31,39,27,37,32,36,28,38],a:"#f2e3cb",b:"#e8c9a0",bg:"#fcf7ee"},
 {cx:72,cy:54,r:[37,29,39,31,38,30,36,32],a:"#ecc9d8",b:"#cdb0dc",bg:"#fbf4f7"},
 {cx:30,cy:48,r:[33,35,37,34,32,36,35,33],a:"#d6e3d3",b:"#b6cfbb",bg:"#f5f9f4"},
+{cx:50,cy:54,r:[40,38,42,39,41,38,42,39],a:"#efe0d0",b:"#dcc3ad",bg:"#fbf5ee"},
 {cx:50,cy:50,r:[46,41,47,42,46,41,47,42],a:"#f6e5d3",b:"#ecccb6",bg:"#fdf8f2"},
 {cx:74,cy:56,r:[34,37,32,39,34,37,33,38],a:"#f6d4cf",b:"#d9c3ea",bg:"#fbf4ef"}];
 function hex(c){return[1,3,5].map(function(i){return parseInt(c.substr(i,2),16)})}
