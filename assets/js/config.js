@@ -26,6 +26,23 @@ window.JNETWORK_CONFIG = {
     method: "POST"
   },
 
+  // Vendor banner at the bottom of every main page. Replace the example names with real vendors.
+  // Add "url" to make a name a link. Add "logo" (a path or https URL) only with the vendor's permission.
+  vendors: {
+    heading: "Vendors I work with",
+    note: "Example names. Replaced with real vendors before launch.",
+    items: [
+      { name: "Example Payments" },
+      { name: "Example Hosting" },
+      { name: "Example Domains" },
+      { name: "Example Email" },
+      { name: "Example Booking" },
+      { name: "Example Analytics" },
+      { name: "Example Accounting" },
+      { name: "Example Delivery" }
+    ]
+  },
+
   // Audience switcher: the "not what you're looking for?" links shown on every inner page.
   audiences: [
     { id: "employer", label: "My work",            href: "employer.html" },

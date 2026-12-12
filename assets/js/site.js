@@ -67,6 +67,39 @@
   mount("site-footer",
     '<p>© ' + new Date().getFullYear() + ' ' + esc(cfg.siteName || "JNetwork") + '</p>');
 
+  /* ---------- vendor banner (straight-line marquee above the footer) ---------- */
+  (function vendorBanner() {
+    var v = cfg.vendors, foot = document.getElementById("site-footer");
+    if (!v || !(v.items || []).length || !foot) return;
+    function list(dup) {
+      return '<ul class="v-list' + (dup ? ' dup' : '') + '"' + (dup ? ' aria-hidden="true"' : "") + ">" +
+        v.items.map(function (it) {
+          var inner = it.logo ? '<img src="' + esc(it.logo) + '" alt="' + (dup ? "" : esc(it.name)) + '" height="28">' : esc(it.name);
+          var link = /^https:\/\//i.test(it.url || "");
+          return '<li class="v-item">' + (link
+            ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener"' + (dup ? ' tabindex="-1"' : "") + ">" + inner + "</a>"
+            : "<span>" + inner + "</span>") + "</li>";
+        }).join("") + "</ul>";
+    }
+    var box = document.createElement("aside");
+    box.id = "vendors";
+    box.setAttribute("aria-label", v.heading || "Vendors");
+    box.style.setProperty("--v-dur", Math.max(24, v.items.length * 5) + "s");
+    box.innerHTML =
+      '<div class="v-head"><h2>' + esc(v.heading || "Vendors") + '</h2>' +
+      (v.note ? "<p>" + esc(v.note) + "</p>" : "") +
+      '<button class="v-pause" type="button" aria-pressed="false">Pause</button></div>' +
+      '<div class="v-view"><div class="v-track">' + list(false) + list(true) + "</div></div>";
+    foot.parentNode.insertBefore(box, foot);
+    var btn = box.querySelector(".v-pause");
+    btn.addEventListener("click", function () {
+      var on = box.hasAttribute("data-paused");
+      if (on) box.removeAttribute("data-paused"); else box.setAttribute("data-paused", "");
+      btn.setAttribute("aria-pressed", String(!on));
+      btn.textContent = on ? "Pause" : "Play";
+    });
+  })();
+
   function shortLabel(id) {
     return { employer: "My work", business: "How I can help", contact: "Contact" }[id] || id;
   }
@@ -114,6 +147,48 @@
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.success !== false, j: j }; }); })
         .then(function (res) {
           if (res.ok) { form.reset(); setStatus(form, "Thanks. I’ll reply within two working days.", true); }
+          else { setStatus(form, "Something went wrong. Please try again in a few minutes.", false); }
+        })
+        .catch(function () { setStatus(form, "Network error. Please check your connection and try again.", false); })
+        .then(function () { if (btn) btn.disabled = false; });
+    });
+  });
+
+  /* ---------- website request form (structured; emailed through the same backend as contact) ---------- */
+  document.querySelectorAll("form[data-request]").forEach(function (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var fd = new FormData(form);
+      if (fd.get("website")) return; // honeypot
+      function v(k) { return String(fd.get(k) || "").trim(); }
+      var needs = fd.getAll("needs");
+      if (!v("name")) return setStatus(form, "Please add your name.", false);
+      if (!validEmail(v("email"))) return setStatus(form, "Please enter a valid email address.", false);
+      if (!needs.length) return setStatus(form, "Please tick at least one thing you need.", false);
+      var c = cfg.contact || {};
+      track("form-submit-request");
+      if (!c.accessKey) return setStatus(form, "The request form isn\u2019t switched on yet. Please check back soon.", false);
+      var ref = "JN-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      var rows = [
+        ["Reference", ref], ["Name", v("name")], ["Email", v("email")], ["Phone", v("phone")],
+        ["Business", v("business")], ["Business type", v("btype")], ["Existing site", v("site")],
+        ["Needs", needs.join(", ")], ["Pages", v("pages")], ["Content ready", v("content")],
+        ["Deadline", v("deadline")], ["Budget (ZAR)", v("budget")], ["Notes", v("notes")]
+      ];
+      var out = new FormData();
+      out.append("access_key", c.accessKey);
+      out.append("subject", "[JNetwork] Website request " + ref + (v("business") ? " - " + v("business") : ""));
+      out.append("from_name", "JNetwork website");
+      out.append("name", v("name"));
+      out.append("email", v("email"));
+      out.append("message", rows.filter(function (r) { return r[1]; }).map(function (r) { return r[0] + ": " + r[1]; }).join("\n"));
+      var btn = form.querySelector("button[type=submit]");
+      if (btn) btn.disabled = true;
+      setStatus(form, "Sending…", true);
+      fetch(c.endpoint, { method: "POST", headers: { Accept: "application/json" }, body: out })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.success !== false }; }); })
+        .then(function (res) {
+          if (res.ok) { form.reset(); setStatus(form, "Thanks. Your request reference is " + ref + ". I\u2019ll reply with an estimate within two working days.", true); }
           else { setStatus(form, "Something went wrong. Please try again in a few minutes.", false); }
         })
         .catch(function () { setStatus(form, "Network error. Please check your connection and try again.", false); })
