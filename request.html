@@ -59,6 +59,33 @@
           </div>
           <label>Your current website, if you have one <input name="site" type="url" inputmode="url" placeholder="https://"></label>
         </fieldset>
+        <fieldset><legend>Look and feel (optional)</legend>
+          <p class="fine">Pick the closest direction. We refine it together.</p>
+          <div class="styles">
+            <label class="style"><input type="radio" name="style" value="Clean and minimal"><span class="swatch s-clean" aria-hidden="true"><i></i><i></i><i></i></span><strong>Clean</strong><small>Lots of space, calm, easy to scan</small></label>
+            <label class="style"><input type="radio" name="style" value="Bold and colourful"><span class="swatch s-bold" aria-hidden="true"><i></i><i></i><i></i></span><strong>Bold</strong><small>Big type, strong colour</small></label>
+            <label class="style"><input type="radio" name="style" value="Elegant and premium"><span class="swatch s-elegant" aria-hidden="true"><i></i><i></i><i></i></span><strong>Elegant</strong><small>Dark, refined, understated</small></label>
+            <label class="style"><input type="radio" name="style" value="Warm and friendly"><span class="swatch s-warm" aria-hidden="true"><i></i><i></i><i></i></span><strong>Warm</strong><small>Soft colours, rounded, welcoming</small></label>
+          </div>
+          <div class="cols2">
+            <label>Do you have a logo or brand (CI) guide?
+              <select name="brand"><option value="">Not sure</option><option>I have a logo and a CI guide</option><option>I have a logo only</option><option>I have neither yet</option></select></label>
+            <label>Colours you like or must use <input name="colours" placeholder="e.g. navy and gold"></label>
+          </div>
+          <p class="hint" data-brand-hint hidden>No problem. Tick &ldquo;Logo design&rdquo; or &ldquo;CI guide&rdquo; under Extras and I&rsquo;ll include it in the estimate.</p>
+        </fieldset>
+        <details class="extras"><summary>Add extras (optional) <span data-extra-count></span></summary>
+          <div class="checks">
+              <label class="check addon"><input type="checkbox" name="extras" value="Logo design"><span>Logo design<small>A new logo or a tidy-up of yours</small></span></label>
+              <label class="check addon"><input type="checkbox" name="extras" value="CI guide"><span>CI guide<small>Colours, fonts and logo rules</small></span></label>
+              <label class="check addon"><input type="checkbox" name="extras" value="Domain and business email"><span>Domain and business email<small>yourname@yourbusiness.co.za</small></span></label>
+              <label class="check addon"><input type="checkbox" name="extras" value="Google Business Profile"><span>Google Business Profile<small>Show up on Google Maps</small></span></label>
+              <label class="check addon"><input type="checkbox" name="extras" value="Search (SEO) basics"><span>Search (SEO) basics<small>Help people find you on Google</small></span></label>
+              <label class="check addon"><input type="checkbox" name="extras" value="WhatsApp chat button"><span>WhatsApp chat button<small>Customers message you in one tap</small></span></label>
+              <label class="check addon"><input type="checkbox" name="extras" value="Social media graphics"><span>Social media graphics<small>Profile, cover and post templates</small></span></label>
+              <label class="check addon"><input type="checkbox" name="extras" value="Business card or flyer"><span>Business card or flyer<small>Print designs that match the site</small></span></label>
+          </div>
+        </details>
         <label>Anything else? Examples you like, links, special requirements <textarea name="notes" rows="5"></textarea></label>
         <div class="hp" aria-hidden="true"><label>Leave blank <input name="website" tabindex="-1" autocomplete="off"></label></div>
         <button class="btn" type="submit" data-track="cta-request-submit">Send my request</button>

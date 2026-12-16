@@ -172,7 +172,8 @@
       var rows = [
         ["Reference", ref], ["Name", v("name")], ["Email", v("email")], ["Phone", v("phone")],
         ["Business", v("business")], ["Business type", v("btype")], ["Existing site", v("site")],
-        ["Needs", needs.join(", ")], ["Pages", v("pages")], ["Content ready", v("content")],
+        ["Needs", needs.join(", ")], ["Design style", v("style")], ["Brand assets", v("brand")],
+        ["Colours", v("colours")], ["Extras", fd.getAll("extras").join(", ")], ["Pages", v("pages")], ["Content ready", v("content")],
         ["Deadline", v("deadline")], ["Budget (ZAR)", v("budget")], ["Notes", v("notes")]
       ];
       var out = new FormData();
@@ -194,6 +195,20 @@
         .catch(function () { setStatus(form, "Network error. Please check your connection and try again.", false); })
         .then(function () { if (btn) btn.disabled = false; });
     });
+  });
+
+  /* ---------- request form: brand hint and extras counter ---------- */
+  document.querySelectorAll("form[data-request]").forEach(function (form) {
+    function refresh() {
+      var hint = form.querySelector("[data-brand-hint]"), count = form.querySelector("[data-extra-count]");
+      var brand = form.querySelector('[name="brand"]');
+      if (hint && brand) hint.hidden = brand.value !== "I have neither yet";
+      var n = form.querySelectorAll('[name="extras"]:checked').length;
+      if (count) count.textContent = n ? "\u00b7 " + n + " selected" : "";
+    }
+    form.addEventListener("change", refresh);
+    form.addEventListener("reset", function () { setTimeout(refresh, 0); });
+    refresh();
   });
 
   /* ---------- subscribe form ---------- */

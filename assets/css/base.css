@@ -200,3 +200,27 @@ legend{padding:0 .5rem;font-weight:700;color:var(--c-ink-deep)}
 .check:hover{background:var(--c-surface-hover)}
 .check input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--c-primary);padding:0}
 .fine{font-size:.85rem;color:var(--c-muted);margin:0}
+
+/* ---------- request form: design styles and extras ---------- */
+.styles{display:grid;gap:.75rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:44rem){.styles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.style{position:relative;align-content:start;gap:.35rem;padding:.6rem;border:1px solid var(--c-border);border-radius:12px;background:var(--c-surface);cursor:pointer}
+.style:hover{background:var(--c-surface-hover)}
+.style input{position:absolute;top:.9rem;right:.9rem;width:1.1rem;height:1.1rem;padding:0;accent-color:var(--c-primary)}
+.style:has(input:checked){border-color:var(--c-link);box-shadow:0 0 0 2px var(--c-link)}
+.style small{font-weight:400;color:var(--c-muted);line-height:1.4}
+.swatch{display:grid;gap:5px;align-content:center;height:5rem;padding:.7rem;border-radius:8px}
+.swatch i{display:block;height:6px;border-radius:3px}
+.swatch i:nth-child(1){width:65%;height:10px}.swatch i:nth-child(2){width:80%}.swatch i:nth-child(3){width:35%;height:14px}
+.s-clean{background:#f7f8fa}.s-clean i{background:#c9ced8}.s-clean i:nth-child(1){background:#1f2937}
+.s-bold{background:#ff5a1f}.s-bold i{background:#fff}.s-bold i:nth-child(3){background:#111}
+.s-elegant{background:#14110f}.s-elegant i{background:#6d6458}.s-elegant i:nth-child(1),.s-elegant i:nth-child(3){background:#c9a96a}
+.s-warm{background:#fbeadb}.s-warm i{background:#d9a58a;border-radius:99px}.s-warm i:nth-child(1){background:#7a3e2b}
+.extras{border:1px solid var(--c-border);border-radius:var(--radius);padding:1rem 1.25rem}
+.extras summary{cursor:pointer;font-weight:700;color:var(--c-ink-deep)}
+.extras summary span{color:var(--c-link);font-weight:600}
+.extras .checks{margin-top:.9rem}
+.addon{align-items:flex-start}
+.addon input{margin-top:.25rem}
+.addon small{display:block;color:var(--c-muted);font-size:.82rem;line-height:1.4}
+.hint{margin:0;font-size:.9rem;color:var(--c-link)}
