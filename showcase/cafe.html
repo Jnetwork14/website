@@ -4,83 +4,147 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stoep Café | Sample site by JNetwork</title>
-<meta name="description" content="Sample website for a fictional café with a tabbed menu and live open/closed status, built by JNetwork.">
+<meta name="description" content="Sample website for a fictional café with live open/closed status, built by JNetwork.">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
-:root{--cream:#fbf4e8;--ink:#2b2118;--muted:#6f5f50;--terra:#c0562f;--terra-d:#933d1d;--green:#3f5a3a;--line:#e5d6bf}
+@font-face{font-family:"Playfair Display";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/playfair-display-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:600;font-style:italic;font-display:swap;src:url(fonts/playfair-display-latin-600-italic.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2")}
+
+:root{--coffee:#2b1d14;--card:#3a281c;--cream:#f7f0e4;--muted:#d3c2ac;--terra:#9a4a30;--peach:#f0a27c;--line:#5a4433;--serif:"Playfair Display",Georgia,serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--cream);color:var(--ink);font:400 1rem/1.7 "DM Sans",system-ui,sans-serif}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1;margin:0 0 .5em}
-.demo{background:#0b1220;color:#e8edf6;font:600 .85rem/1.4 system-ui,sans-serif;padding:.6rem 1rem;display:flex;gap:.5rem 1.25rem;flex-wrap:wrap;justify-content:space-between}
+body{margin:0;background:var(--coffee);color:var(--cream);font:400 1rem/1.7 "DM Sans",system-ui,sans-serif}
+img{display:block;max-width:100%}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;margin:0 0 .6rem}
+h2{font-size:clamp(2rem,4.5vw,3rem)}
+a{color:var(--peach)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+.w{max-width:72rem;margin:0 auto;padding:0 1.25rem}
+.demo{background:#0b1220;color:#e8edf6;font:600 .85rem/1.4 system-ui,sans-serif;padding:.6rem 1rem;display:flex;gap:.3rem 1.25rem;flex-wrap:wrap;justify-content:space-between}
 .demo a{color:#7fd8ff}
-.w{max-width:60rem;margin:0 auto;padding:0 1.25rem}
-header.s{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem 1.5rem;padding:1.1rem 0}
-.logo{font:800 1.6rem Fraunces,serif;color:var(--terra-d);text-decoration:none}
-nav a{margin-left:1.25rem;text-decoration:none;font-weight:700;color:var(--ink)}
-nav a:hover{color:var(--terra)}
-.hero{padding:2.5rem 0 3.5rem;display:grid;gap:2rem;align-items:center}
-@media(min-width:48rem){.hero{grid-template-columns:1.2fr .8fr}}
-.hero h1{font-size:clamp(2.4rem,6vw,4rem);font-weight:800}
-.hero p{color:var(--muted);font-size:1.1rem;max-width:32rem}
-.status{display:inline-flex;align-items:center;gap:.55rem;background:#fff;border:1px solid var(--line);border-radius:999px;padding:.4rem 1rem;font-weight:700}
-.dot{width:.7rem;height:.7rem;border-radius:50%;background:#999}
-.status[data-open=yes] .dot{background:#2f9e4f}.status[data-open=no] .dot{background:#c0392b}
-.mug{justify-self:center;width:min(100%,18rem);aspect-ratio:1;border-radius:50%;background:var(--terra);display:grid;place-items:center}
-.mug svg{width:60%}
-section{padding:2.5rem 0}
-.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
-.tab{font:inherit;font-weight:700;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;color:var(--ink)}
-.tab[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}
-.tab:focus-visible,a:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
-.menu{list-style:none;padding:0;margin:0;max-width:40rem}
-.menu li{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0;border-bottom:1px dashed var(--line)}
-.menu b{white-space:nowrap;color:var(--terra-d)}
-.menu small{display:block;color:var(--muted)}
-.hours{list-style:none;padding:0;margin:0;max-width:26rem}
-.hours li{display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--line)}
-.hours li.today{font-weight:700;color:var(--terra-d)}
-footer{padding:2rem 0;color:var(--muted);font-size:.92rem;border-top:1px solid var(--line)}
-a{color:var(--terra-d)}
+header .w{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.3rem 1.5rem;padding-top:.9rem;padding-bottom:.9rem}
+.logo{font:600 1.6rem var(--serif);color:var(--cream);text-decoration:none}.logo em{color:var(--peach)}
+nav{display:flex;gap:1.4rem}nav a{color:var(--cream);text-decoration:none;font-weight:700}
+.hero{position:relative;background:url(img/cafe-hero.jpg) 30% center/cover;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(43,29,20,.78),rgba(43,29,20,.45) 60%,rgba(43,29,20,.25));z-index:-1}
+.hero .w{display:grid;gap:1.5rem;padding-top:4rem;padding-bottom:4rem;align-items:end}
+.hero h1{font-size:clamp(2.8rem,8vw,5.4rem);margin:1rem 0}.hero h1 em{color:#f2c29c}
+.hero p{max-width:32rem;font-size:1.15rem;margin:0 0 1.6rem}
+.status{display:inline-flex;align-items:center;gap:.55rem;background:var(--cream);color:var(--coffee);border-radius:99px;padding:.3rem 1rem;font-weight:700;font-size:.92rem}
+.dot{width:.65rem;height:.65rem;border-radius:50%;background:#999}.status[data-open=yes] .dot{background:#2f9e4f}.status[data-open=no] .dot{background:#c0392b}
+.btn{display:inline-block;background:var(--terra);color:#fff;border:1.5px solid var(--terra);border-radius:99px;padding:.7rem 1.5rem;font-weight:700;text-decoration:none;margin:0 .5rem .5rem 0}
+.btn.o{background:transparent;border-color:var(--cream)}
+.brew{justify-self:center;width:13rem;background:none;border:0;padding:0;color:var(--cream);font:700 .92rem "DM Sans",system-ui,sans-serif;cursor:pointer}
+.cup{display:block;position:relative;aspect-ratio:4/5}
+.cup svg{position:absolute;left:0;bottom:0;width:100%;transition:transform .25s}
+.brew:hover svg{transform:translateY(-4px) rotate(-2deg)}
+.cup canvas{position:absolute;left:0;top:0;width:100%;height:68%;pointer-events:none;z-index:1}
+.say{display:block;background:rgba(43,29,20,.85);border:1px solid var(--line);border-radius:99px;padding:.45rem .8rem;margin-top:.5rem;min-height:2.6rem}
+section{padding:4.5rem 0;border-bottom:1px solid var(--line)}
+.kicker{color:var(--peach);font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin:0 0 .8rem}
+.two{display:grid;gap:3rem}
+.lead{color:var(--muted);max-width:34rem}
+.feats{list-style:none;padding:0;margin:2rem 0 0;display:grid;grid-template-columns:1fr 1fr}
+.feats li{border-top:1px solid var(--line);padding:1rem .8rem 1rem 0}.feats b,.feats span{display:block}.feats span{color:var(--muted);font-size:.9rem;line-height:1.4}
+.arch{border-radius:12rem 12rem 12px 12px;width:100%;max-width:28rem;height:auto;justify-self:center;align-self:center}
+.cards{display:grid;gap:1.25rem;margin-top:2.5rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.card img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.card>div{padding:1.4rem 1.25rem}.card em{color:var(--peach);font-family:var(--serif);font-size:.92rem}.card h3{font-size:1.5rem}
+.card ul{list-style:none;padding:0;margin:0}
+.card li{display:flex;align-items:center;gap:.7rem;border-top:1px solid var(--line);padding:.5rem 0}
+.card li i{flex:1;border-top:1px solid var(--line)}.card li b{color:var(--peach)}
+.hours{list-style:none;padding:0;margin:0;border-top:2px solid var(--cream)}
+.hours li{display:flex;justify-content:space-between;gap:1rem;padding:1.1rem 0;border-bottom:1px solid var(--line)}
+.hours li.today{color:var(--peach);font-weight:700}
+.shot{border-radius:8px;width:100%;height:auto;margin-top:1.5rem}
+.wave{display:block;width:100%;height:3.5rem;fill:var(--cream)}
+footer{background:var(--cream);color:var(--coffee);padding:1.5rem 0 2rem;--peach:#8a3c20}
+footer .logo{color:var(--coffee);font-size:2.2rem}footer .logo em,footer a{color:var(--peach)}
+footer .two{gap:1rem;align-items:center;padding-bottom:1.5rem;border-bottom:1px solid #e0cfb6}
+footer .end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;font-size:.9rem;padding-top:1.2rem}
+@media(max-width:47.99rem){.hero{background-position:92% center}}
+@media(min-width:48rem){.cards{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr 1fr}.hero .w{grid-template-columns:1fr auto;min-height:36rem}.cards .card:nth-child(2){transition-delay:.12s}.cards .card:nth-child(3){transition-delay:.24s}}
+.js .reveal{opacity:0;transform:translateY(2.5rem);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}.cup svg{transition:none}}
 </style>
 </head>
 <body>
-<div class="demo"><span>Sample site for a fictional business. Built by JNetwork.</span><a href="index.html">← Back to the showcase</a> <a href="../employer.html">My work</a></div>
-<div class="w">
-<header class="s"><a class="logo" href="#top">Stoep Café</a><nav aria-label="Café"><a href="#menu">Menu</a><a href="#hours">Hours</a></nav></header>
-<main id="top">
-<div class="hero"><div>
-<h1>Slow mornings, proper coffee.</h1>
-<p>Fresh-baked rusks, big breakfasts and a shady stoep. Dogs welcome, load-shedding backup power on, and free Wi-Fi if you need to get some work done.</p>
-<span class="status" id="status" data-open="" aria-live="polite"><span class="dot"></span><span id="stext">Checking hours…</span></span></div>
-<div class="mug" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke="#fbf4e8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 38h48v26a16 16 0 0 1-16 16H38a16 16 0 0 1-16-16z"/><path d="M70 46h6a8 8 0 0 1 0 16h-6"/><path d="M36 28c-4-5 4-8 0-13M50 28c-4-5 4-8 0-13M64 28c-4-5 4-8 0-13"/></svg></div></div>
-<section id="menu"><h2>Menu</h2>
-<div class="tabs" role="tablist" aria-label="Menu sections" id="tabs"></div>
-<ul class="menu" id="items" role="tabpanel" tabindex="0"></ul></section>
-<section id="hours"><h2>Opening hours</h2><ul class="hours" id="hlist"></ul>
-<p style="color:var(--muted)">Times shown in South African time.</p></section>
+<div class="demo"><span>Sample site for a fictional business. Built by JNetwork.</span><a href="index.html">← Back to the showcase</a><a href="../employer.html">My work</a></div>
+<header id="top"><div class="w"><a class="logo" href="#top">Stoep <em>Café</em></a><nav aria-label="Café"><a href="#about">About</a><a href="#menu">Menu</a><a href="#hours">Hours</a></nav></div></header>
+<main>
+<div class="hero"><div class="w"><div>
+<span class="status" id="status" data-open=""><span class="dot"></span><span id="stext">Checking hours…</span></span>
+<h1>Slow mornings,<br><em>proper</em> coffee.</h1>
+<p>A shady veranda, honest coffee and big breakfasts, served in the neighbourhood the way they should be.</p>
+<a class="btn" href="#menu">See the menu</a><a class="btn o" href="#hours">Opening hours</a></div>
+<button class="brew" id="brew" type="button"><span class="cup" aria-hidden="true"><canvas id="steam"></canvas><svg viewBox="0 0 400 300">
+<defs>
+<linearGradient id="body" x1="0" x2="1"><stop offset="0" stop-color="#b9ab98"/><stop offset=".22" stop-color="#fffaf2"/><stop offset=".55" stop-color="#eadfce"/><stop offset="1" stop-color="#8f7f6c"/></linearGradient>
+<radialGradient id="coffee" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#d9a066"/><stop offset=".6" stop-color="#9a5a2a"/><stop offset="1" stop-color="#4a2410"/></radialGradient>
+<radialGradient id="saucer" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#fff7ec"/><stop offset=".75" stop-color="#d9ccb8"/><stop offset="1" stop-color="#8c7c68"/></radialGradient>
+<radialGradient id="shade"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="200" cy="262" rx="196" ry="38" fill="url(#shade)"/>
+<ellipse cx="200" cy="238" rx="172" ry="44" fill="url(#saucer)"/>
+<ellipse cx="200" cy="232" rx="112" ry="27" fill="#bcae9a"/>
+<path d="M288 98c70-10 78 82-8 96l-4-24c46-10 50-52 8-48z" fill="url(#body)"/>
+<path d="M100 76c0 98 16 148 54 164 22 9 70 9 92 0 38-16 54-66 54-164z" fill="url(#body)"/>
+<path d="M124 100c2 52 12 96 34 118" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" opacity=".55"/>
+<ellipse cx="200" cy="76" rx="100" ry="28" fill="#fffaf2"/>
+<ellipse cx="200" cy="78" rx="90" ry="22" fill="url(#coffee)"/>
+<path d="M200 95c-30-8-42-24-24-28 12-3 20 3 24 9 4-6 12-12 24-9 18 4 6 20-24 28z" fill="#f3dcc0" opacity=".9"/>
+</svg></span><span class="say" id="say" aria-live="polite">Tap for a fresh brew</span></button>
+</div></div>
+<section id="about"><div class="w two">
+<div class="reveal"><p class="kicker">Welcome to the stoep</p><h2 style="font-size:clamp(1.6rem,3vw,2rem)">Pull up a chair, stay a while, and let the morning take its time.</h2>
+<p class="lead">Stoep Café is a neighbourhood spot built around the South African stoep: a shady front step where people linger over coffee. We bake our rusks fresh, cook breakfasts generous enough to share, and keep the Wi-Fi free and the dogs welcome.</p>
+<ul class="feats"><li><b>Fresh-baked rusks</b><span>Baked in-house every morning</span></li><li><b>Big breakfasts</b><span>Hearty plates for slow starts</span></li><li><b>A shady stoep</b><span>Cool seating out front</span></li><li><b>Dogs welcome</b><span>Bring the four-legged regulars</span></li><li><b>Backup power</b><span>The coffee keeps flowing</span></li><li><b>Free Wi-Fi</b><span>Stay as long as you like</span></li></ul></div>
+<img class="arch reveal" src="img/cafe-cup.jpg" alt="Cappuccino in a ribbed cup on a wooden table" width="508" height="635" loading="lazy">
+</div></section>
+<section id="menu"><div class="w"><div class="reveal"><p class="kicker">The menu</p><h2>Breakfast, coffee &amp; bakes</h2><p class="lead">Made to order, served with patience. Prices in South African rand.</p></div>
+<div class="cards"><article class="card reveal"><img src="img/cafe-breakfast.jpg" alt="Cooked breakfast with eggs, bacon and toast" width="352" height="263" loading="lazy"><div><em>i. Breakfast</em><h3>From the pan</h3><ul><li><span>Farm breakfast</span><i></i><b>R98</b></li><li><span>Buttermilk pancakes</span><i></i><b>R72</b></li><li><span>Avo on rye</span><i></i><b>R84</b></li></ul></div></article><article class="card reveal"><img src="img/cafe-coffee.jpg" alt="Barista pouring latte art" width="352" height="263" loading="lazy"><div><em>ii. Coffee</em><h3>Pulled slowly</h3><ul><li><span>Flat white</span><i></i><b>R38</b></li><li><span>Cappuccino</span><i></i><b>R36</b></li><li><span>Rooibos latte</span><i></i><b>R39</b></li><li><span>Iced coffee</span><i></i><b>R42</b></li></ul></div></article><article class="card reveal"><img src="img/cafe-bakes.jpg" alt="Fresh bakes on a wooden board" width="352" height="263" loading="lazy"><div><em>iii. Bakes</em><h3>Baked this morning</h3><ul><li><span>Buttermilk rusk</span><i></i><b>R18</b></li><li><span>Milk tart slice</span><i></i><b>R36</b></li><li><span>Koeksister</span><i></i><b>R22</b></li></ul></div></article></div></div></section>
+<section id="hours" style="border:0"><div class="w two">
+<div class="reveal"><p class="kicker">Opening hours</p><h2>Come by, we'll keep the kettle on.</h2><img class="shot" src="img/cafe-hours.jpg" alt="Cup of coffee on a sunlit table" width="520" height="415" loading="lazy"></div>
+<div class="reveal"><ul class="hours"><li data-d="1 2 3 4"><span>Monday – Thursday</span><span>07:00 – 16:00</span></li><li data-d="5"><span>Friday</span><span>07:00 – 17:00</span></li><li data-d="6"><span>Saturday</span><span>07:00 – 15:00</span></li><li data-d="0"><span>Sunday</span><span>08:00 – 14:00</span></li></ul>
+<p class="lead" style="font-size:.9rem">Free Wi-Fi, dogs welcome, and a shady stoep for the whole day.</p></div>
+</div></section>
 </main>
-<footer>Stoep Café is a made-up business used to demonstrate a JNetwork website. Menu, prices and hours are examples. <a href="index.html">Back to the showcase</a></footer>
-</div>
+<svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V30C200 0 400 60 600 30S1000 0 1200 30v30z"/></svg>
+<footer><div class="w"><div class="two"><a class="logo" href="#top">Stoep <em>Café</em></a><p>Slow mornings, proper coffee, and a shady stoep to enjoy them on.</p></div>
+<div class="end"><span>Stoep Café is a sample website for a fictional business.</span><span>Built by <a href="../index.html">JNetwork</a></span></div></div></footer>
 <script>
-var MENU={"Breakfast":[["Farm breakfast","Eggs, bacon, grilled tomato, toast",98],["Buttermilk pancakes","Banana, honey, cinnamon",72],["Avo on rye","Poached egg, chilli flakes",84]],
-"Coffee":[["Flat white","Double shot, silky milk",38],["Cappuccino","",36],["Rooibos latte","Caffeine-free",39],["Iced coffee","Cold brew over ice",42]],
-"Bakes":[["Buttermilk rusk","Baked fresh daily",18],["Milk tart slice","Cinnamon dusted",36],["Koeksister","Syrupy and sticky",22]]};
-var HOURS=[[0,"Sunday",8,14],[1,"Monday",7,16],[2,"Tuesday",7,16],[3,"Wednesday",7,16],[4,"Thursday",7,16],[5,"Friday",7,17],[6,"Saturday",7,15]];
-var tabs=document.getElementById("tabs"),items=document.getElementById("items"),names=Object.keys(MENU);
-function show(n){names.forEach(function(k,i){var b=tabs.children[i];b.setAttribute("aria-selected",k===n);b.tabIndex=k===n?0:-1});
-items.innerHTML=MENU[n].map(function(r){return "<li><span>"+r[0]+(r[1]?"<small>"+r[1]+"</small>":"")+"</span><b>R"+r[2]+"</b></li>"}).join("")}
-names.forEach(function(n,i){var b=document.createElement("button");b.className="tab";b.type="button";b.setAttribute("role","tab");b.textContent=n;
-b.onclick=function(){show(n)};
-b.onkeydown=function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;var j=(i+d+names.length)%names.length;show(names[j]);tabs.children[j].focus()};
-tabs.appendChild(b)});show(names[0]);
-function pad(n){return (n<10?"0":"")+n}
-function sast(){var p=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Johannesburg",weekday:"short",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date()),o={};
-p.forEach(function(x){o[x.type]=x.value});var d=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(o.weekday);return {d:d,h:(+o.hour%24)+(+o.minute)/60}}
-var t=sast(),today=HOURS[t.d],open=t.h>=today[2]&&t.h<today[3];
-var s=document.getElementById("status");s.setAttribute("data-open",open?"yes":"no");
-document.getElementById("stext").textContent=open?"Open now, until "+pad(today[3])+":00":"Closed now. Opens "+(t.h<today[2]?"today at "+pad(today[2])+":00":"tomorrow at "+pad(HOURS[(t.d+1)%7][2])+":00");
-document.getElementById("hlist").innerHTML=HOURS.slice(1).concat([HOURS[0]]).map(function(h){return '<li'+(h[0]===t.d?' class="today"':'')+'><span>'+h[1]+'</span><span>'+pad(h[2])+':00 – '+pad(h[3])+':00</span></li>'}).join("");
+(function(){
+var H=[[8,14],[7,16],[7,16],[7,16],[7,16],[7,17],[7,15]];
+var o={};new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Johannesburg",weekday:"short",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});
+var d=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(o.weekday),h=(+o.hour%24)+o.minute/60,t=H[d],open=h>=t[0]&&h<t[1];
+function f(n){return (n<10?"0":"")+n+":00"}
+document.getElementById("status").setAttribute("data-open",open?"yes":"no");
+document.getElementById("stext").textContent=open?"Open now, until "+f(t[1]):"Closed now. Opens "+(h<t[0]?"today at "+f(t[0]):"tomorrow at "+f(H[(d+1)%7][0]));
+var row=document.querySelector('.hours li[data-d~="'+d+'"]');if(row)row.className="today";
+var still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+if("IntersectionObserver" in window){document.documentElement.classList.add("js");
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.1});
+document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)})}
+var c=document.getElementById("steam"),x=c.getContext("2d"),W,Ht,puffs=[],wind=0,on=true,last=0,boost=0;
+function size(){var W0=c.offsetWidth,H0=c.offsetHeight,r=devicePixelRatio||1;W=W0;Ht=H0;c.width=W*r;c.height=Ht*r;x.setTransform(r,0,0,r,0,0)}
+addEventListener("resize",size);size();
+addEventListener("pointermove",function(e){var b=c.getBoundingClientRect();wind=Math.max(-1,Math.min(1,(b.left+b.width/2-e.clientX)/400))});
+function add(){puffs.push({x:W*(.4+Math.floor(Math.random()*3)*.1),y:Ht*.96,age:0,p:Math.random()*6.28})}
+function draw(){x.clearRect(0,0,W,Ht);puffs=puffs.filter(function(q){return q.age<1});
+puffs.forEach(function(q){q.age+=.007;q.y-=Ht*.006;q.x+=Math.sin(q.p+q.age*7)*.5+wind*.7*q.age;
+var R=W*(.025+q.age*.09),a=Math.sin(Math.PI*q.age)*.11,g=x.createRadialGradient(0,0,0,0,0,R);
+g.addColorStop(0,"rgba(255,248,238,"+a+")");g.addColorStop(1,"rgba(255,248,238,0)");x.save();x.translate(q.x,q.y);x.scale(1,2.2);x.fillStyle=g;x.beginPath();x.arc(0,0,R,0,6.29);x.fill();x.restore()})}
+function loop(now){if(on){if(now-last>(boost>now?15:45)){add();last=now}draw()}requestAnimationFrame(loop)}
+for(var i=0;i<140;i++){if(i%3==0)add();draw()}
+new IntersectionObserver(function(e){on=e[0].isIntersecting}).observe(c);
+if(!still)requestAnimationFrame(loop);
+var picks=["Flat white, R38","Cappuccino, R36","Rooibos latte, R39","Iced coffee, R42"],n=0;
+document.getElementById("brew").addEventListener("click",function(){boost=performance.now()+2500;document.getElementById("say").textContent="Try our "+picks[n++%picks.length]});
+})();
 </script>
 </body>
 </html>
