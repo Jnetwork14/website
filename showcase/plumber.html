@@ -8,25 +8,31 @@
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700&display=swap">
 <style>
-:root{--navy:#0d2b45;--navy2:#143b5e;--orange:#ff7a1a;--orange-d:#c85a05;--bg:#f4f7fa;--ink:#16222e;--muted:#52606e}
+:root{--navy:#0b1f3a;--navy2:#0b1f3a;--accent:#b8c2cc;--orange:#ff7a1a;--orange-d:#c85a05;--bg:#f4f7fa;--ink:#16222e;--muted:#52606e}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 Inter,system-ui,sans-serif}
 h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;line-height:1.05;margin:0 0 .5em}
 .demo{background:#0b1220;color:#e8edf6;font:600 .85rem/1.4 system-ui,sans-serif;padding:.6rem 1rem;display:flex;gap:.5rem 1.25rem;flex-wrap:wrap;justify-content:space-between}
 .demo a{color:#7fd8ff}
-.sos{background:var(--orange);color:#1a0d00;text-align:center;font-weight:700;padding:.55rem 1rem}
-.sos a{color:#1a0d00}
+.sos{background:var(--orange);color:#1a0d00;text-align:center;padding:.6rem 1rem;line-height:1.4}
+.sos strong{display:block;font:800 1.25rem "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.sos a{display:inline-block;background:var(--navy);color:#fff;border-radius:4px;padding:.05rem .6rem;margin-left:.35rem;text-decoration:none}
 .w{max-width:66rem;margin:0 auto;padding:0 1.25rem}
 header.s{background:var(--navy);color:#fff}
 header.s .w{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem 1.5rem;padding-top:1rem;padding-bottom:1rem}
 .logo{font:800 1.8rem "Barlow Condensed",sans-serif;text-transform:uppercase;color:#fff;text-decoration:none}
-.logo span{color:var(--orange)}
+.logo{display:inline-flex;align-items:center;gap:.45rem}
+.logo svg{width:1.4rem;height:1.4rem;fill:var(--orange)}
 nav a{color:#cfe0f1;margin-left:1.25rem;text-decoration:none;font-weight:600}
 nav a:hover{color:#fff}
+nav a.cta{display:inline-block;background:var(--orange);color:#1a0d00;border-radius:4px;padding:.45rem .9rem;font:700 1.05rem "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .hero{background:linear-gradient(120deg,var(--navy) 0,var(--navy2) 70%);color:#fff;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;right:-6rem;top:-4rem;width:26rem;height:26rem;border-radius:50%;border:2.5rem solid rgba(255,255,255,.05)}
 .hero .w{padding-top:4rem;padding-bottom:4.5rem;position:relative;z-index:1}
-.hero h1{font-size:clamp(2.6rem,7vw,4.6rem);max-width:15ch}
+.hero h1{font-size:clamp(2.8rem,9vw,5.5rem);line-height:.98}
+.hero h1 span{display:block;color:var(--accent)}
+.eyebrow{margin:0 0 .8rem;font:700 1rem "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.14em}
+.hero p.eyebrow{color:var(--accent);font-size:1rem}
 .hero p{color:#cfe0f1;font-size:1.15rem;max-width:36rem}
 .btn{display:inline-block;background:var(--orange);color:#1a0d00;padding:.9rem 1.8rem;border-radius:8px;font-weight:700;text-decoration:none;border:0;font:inherit;font-weight:700;cursor:pointer;margin:.25rem .5rem .25rem 0}
 .btn:hover{background:#ff9446}
@@ -54,12 +60,13 @@ footer{padding:1.5rem 0;color:var(--muted);font-size:.92rem}
 </head>
 <body>
 <div class="demo"><span>Sample site for a fictional business. Built by JNetwork.</span><a href="index.html">← Back to the showcase</a> <a href="../employer.html">My work</a></div>
-<div class="sos">Burst pipe? Call <a href="#quote">0XX XXX XXXX</a> (sample number), 24 hours a day</div>
-<header class="s"><div class="w"><a class="logo" href="#top">Quick<span>flow</span></a>
-<nav aria-label="Plumber"><a href="#services">Services</a><a href="#areas">Areas</a><a href="#quote">Get a quote</a></nav></div></header>
+<div class="sos"><strong>Burst pipe? Call <a href="#quote">0XX XXX XXXX</a></strong>Open 24 hours a day (sample number)</div>
+<header class="s"><div class="w"><a class="logo" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12 2 4.5 11 4.5 15.5a7.5 7.5 0 0 0 15 0C19.5 11 12 2 12 2z"/></svg>Quickflow Plumbing</a>
+<nav aria-label="Plumber"><a href="#services">Services</a><a href="#areas">Areas</a><a class="cta" href="#quote">Get a free quote</a></nav></div></header>
 <main id="top">
 <div class="hero"><div class="w">
-<h1>Leak fixed. Water back on.</h1>
+<p class="eyebrow">Plumbers you can trust</p>
+<h1>Leak fixed. <span>Water back on.</span></h1>
 <p>Licensed plumbers for blocked drains, geyser repairs, burst pipes and new installations. Fixed prices agreed before we start work.</p>
 <a class="btn" href="#quote">Get a free quote</a><a class="btn o" href="#services">See what we fix</a>
 </div></div>
